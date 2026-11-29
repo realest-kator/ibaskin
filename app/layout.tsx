@@ -83,6 +83,14 @@ export const metadata: Metadata = {
   authors: [{ name: "iBaskin Media", url: baseUrl }],
   creator: "iBaskin Media",
   publisher: "iBaskin Media",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/favicon.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
