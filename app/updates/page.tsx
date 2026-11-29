@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Pin, Sparkles } from "lucide-react";
+import { ArrowRight, Pin } from "lucide-react";
 import { getWhatsNewItems } from "@/lib/ibaskinData";
 import NewsletterBlock from "../components/NewsletterBlock";
 
@@ -19,9 +19,8 @@ export default async function UpdatesPage() {
     <div className="bg-[#f9f9f9] text-[#1f1e1d] overflow-x-hidden">
       {/* Header */}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-10">
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#d44c0c]">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Updates &amp; Announcements</span>
+        <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#d44c0c]">
+          Updates &amp; Announcements
         </div>
         <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mt-2 leading-[1.08]">
           What&apos;s New at iBaskin

@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Music, Play, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Music, Play } from "lucide-react";
 import {
   HERO_VISUAL_CARDS,
   INITIAL_WHATS_NEW,
@@ -381,9 +381,8 @@ export default async function HomePage() {
         <div className="max-w-[1160px] mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[1px] text-[#d44c0c] font-display">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Updates</span>
+              <div className="text-xs font-semibold uppercase tracking-[1px] text-[#d44c0c] font-display">
+                Updates
               </div>
               <h2 className="font-display text-[28px] sm:text-[38px] font-semibold tracking-[-0.02em] text-[#1f1e1d] mt-1">
                 What&apos;s New at iBaskin
