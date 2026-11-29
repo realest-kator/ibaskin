@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import React from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { INITIAL_BOOKS, INITIAL_MAGAZINES } from "@/app/data/ibaskin";
 import AccessReaderClient, {
   PurchasedItemWithReader,
