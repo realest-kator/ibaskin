@@ -400,12 +400,6 @@ export default async function HomePage() {
               >
                 Schedule a conversation
               </Link>
-              <Link
-                href="/foundation#give"
-                className="inline-flex items-center justify-center px-6 py-3 rounded-[4px] border border-[#1f1e1d]/25 text-[#1f1e1d] text-[14px] font-medium hover:bg-[#1f1e1d]/5 transition-colors"
-              >
-                Give / Partner
-              </Link>
             </div>
           </div>
         </div>

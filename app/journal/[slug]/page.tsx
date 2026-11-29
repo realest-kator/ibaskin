@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { INITIAL_JOURNAL } from "../../data/ibaskin";
 import { getJournalArticleBySlug } from "@/lib/ibaskinData";
 
@@ -52,10 +52,6 @@ export default async function JournalArticlePage({
         <div className="space-y-5 pb-8 border-b border-[#1d1e1c14]">
           <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#d44c0c]">
             <span>{article.category}</span>
-            <span className="inline-flex items-center gap-1 text-[#757575]">
-              <Clock className="w-3 h-3" />
-              {article.readTime}
-            </span>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.1] text-[#1f1e1d]">
             {article.title}

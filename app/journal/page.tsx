@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import { Clock } from "lucide-react";
 import { getJournalArticles } from "@/lib/ibaskinData";
 
 export const dynamic = "force-dynamic";
@@ -43,10 +42,6 @@ export default async function JournalPage() {
           <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center space-y-4">
             <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#d44c0c]">
               <span>{featured.category}</span>
-              <span className="inline-flex items-center gap-1 text-[#757575]">
-                <Clock className="w-3 h-3" />
-                {featured.readTime}
-              </span>
             </div>
             <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#1f1e1d] group-hover:text-[#0d503f] transition-colors leading-snug">
               {featured.title}
@@ -84,10 +79,6 @@ export default async function JournalPage() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#d44c0c]">
                     <span>{article.category}</span>
-                    <span className="inline-flex items-center gap-1 text-[#757575]">
-                      <Clock className="w-3 h-3" />
-                      {article.readTime}
-                    </span>
                   </div>
                   <h3 className="font-display text-xl font-semibold text-[#1f1e1d] group-hover:text-[#0d503f] transition-colors leading-snug">
                     {article.title}

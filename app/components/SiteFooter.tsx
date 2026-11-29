@@ -120,7 +120,7 @@ export default function SiteFooter() {
             </div>
             <ul className="space-y-3 text-sm text-white/85">
               <li>
-                <Link href="/#ourhub" className="hover:text-[#ffe51f] transition-colors">
+                <Link href="/music" className="hover:text-[#ffe51f] transition-colors">
                   Listen
                 </Link>
               </li>

@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 export const metadata = {
   title: "About",
   description:
-    "The origin, mission, and vision of iBaskin Media — a faith-based media hub carrying the voice of the Lord.",
+    "The origin, mission, and vision of iBaskin Media House — a faith-based media house carrying the voice of the Lord.",
 };
 
 export default function AboutPage() {
@@ -47,34 +47,19 @@ export default function AboutPage() {
           <p>
             Little did she know that those words of worship, those thoughts, and
             those conversations between her and her Father were never meant to
-            be for just her and her Father alone.
+            be for just her and her Father alone. They would become books,
+            songs, worship, and stories and expressions that children of God
+            could share in all over the world.
+          </p>
+          <p>
+            iBaskin Media House carries the voice of the Lord through books,
+            songs, worship, lifestyle, visual storytelling, and every other
+            medium through which that voice can be expressed. What began as one
+            girl&apos;s conversations with her Father has become a collection of
+            stories, songs, words, and worship, created to point hearts back to
+            Him.
           </p>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-          {[
-            "They would become books.",
-            "They would become songs.",
-            "They would become worship.",
-            "They would become stories and expressions that children of God could share in all over the world.",
-          ].map((line) => (
-            <div
-              key={line}
-              className="bg-white border border-[#1d1e1c14] p-5 font-display text-lg text-[#0d503f]"
-            >
-              {line}
-            </div>
-          ))}
-        </div>
-
-        <p className="text-base text-[#666662] leading-relaxed pt-2">
-          iBaskin is a media hub carrying the voice of the Lord through books,
-          songs, worship, lifestyle, visual storytelling, and every other medium
-          through which that voice can be expressed. What began as one
-          girl&apos;s conversations with her Father has become a collection of
-          stories, songs, words, and worship, created to point hearts back to
-          Him.
-        </p>
       </section>
 
       {/* Mission & Vision */}

@@ -40,7 +40,7 @@ export default function BooksClient({ books }: { books: CatalogItem[] }) {
           </div>
           <div className="bg-white p-8 sm:p-12 flex flex-col justify-center space-y-5">
             <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#d44c0c]">
-              Featured Book &middot; Paperback &amp; eBook
+              Featured Book &middot; eBook
             </div>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#1f1e1d] leading-tight">
               {featured.title}
@@ -110,16 +110,9 @@ export default function BooksClient({ books }: { books: CatalogItem[] }) {
                   {book.title}
                 </h3>
                 <div className="flex items-center gap-2">
-                  {(book.format === "physical" || book.format === "both") && (
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.14em] border border-[#b0b0a8] text-[#666662] px-2.5 py-0.5 rounded-sm">
-                      Paperback
-                    </span>
-                  )}
-                  {(book.format === "digital" || book.format === "both") && (
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.14em] border border-[#b0b0a8] text-[#666662] px-2.5 py-0.5 rounded-sm">
-                      eBook
-                    </span>
-                  )}
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] border border-[#b0b0a8] text-[#666662] px-2.5 py-0.5 rounded-sm">
+                    eBook
+                  </span>
                 </div>
                 <div className="mt-auto pt-3 flex items-center justify-between gap-3">
                   <span className="font-display text-xl font-bold text-[#1f1e1d]">

@@ -42,7 +42,7 @@ body {
   background-color: var(--ib-canvas);
   color: var(--ib-text-primary);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100vh;
 }
 
@@ -90,6 +90,7 @@ img, video {
 .animate-ibaskin-ticker {
   display: flex;
   width: max-content;
+  will-change: transform;
   /* Faster on small screens, slower on md+ */
   animation: ibaskin-ticker 26s linear infinite;
 }
@@ -100,7 +101,7 @@ img, video {
   }
 }
 
-/* Pause on hover only on true pointer devices — not on touch */
+/* Pause on hover only on true pointer devices ï¿½ not on touch */
 @media (hover: hover) and (pointer: fine) {
   .animate-ibaskin-ticker:hover {
     animation-play-state: paused;
