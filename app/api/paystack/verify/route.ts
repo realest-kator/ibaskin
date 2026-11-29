@@ -18,8 +18,14 @@ const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const FROM_EMAIL =
   process.env.RESEND_FROM_EMAIL || "iBaskin Media <no-reply@ibaskin.media>";
-const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+
+function getOrigin(req: NextRequest): string {
+  const configured = process.env.NEXT_PUBLIC_APP_URL;
+  if (configured && !configured.includes("localhost")) {
+    return configured.replace(/\/$/, "");
+  }
+  return req.nextUrl.origin;
+}
 
 function createSupabase() {
   return createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
@@ -115,7 +121,7 @@ export async function GET(req: NextRequest) {
 
       // Send receipt + access email
       if (RESEND_API_KEY && customerEmail) {
-        const accessUrl = `${APP_URL}/access/${accessToken}`;
+        const accessUrl = `${getOrigin(req)}/access/${accessToken}`;
         await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {

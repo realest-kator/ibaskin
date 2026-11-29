@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
+import { INITIAL_BOOKS, INITIAL_MAGAZINES } from "@/app/data/ibaskin";
 
 // ── Paystack USD Checkout Initialization ──────────────────────────────────────
 // POST /api/paystack/initialize
@@ -15,8 +16,14 @@ import crypto from "crypto";
 const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY || "";
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+
+function getOrigin(req: NextRequest): string {
+  const configured = process.env.NEXT_PUBLIC_APP_URL;
+  if (configured && !configured.includes("localhost")) {
+    return configured.replace(/\/$/, "");
+  }
+  return req.nextUrl.origin;
+}
 
 function createSupabase() {
   return createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
@@ -32,6 +39,20 @@ function usdCents(usd: number): number {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!PAYSTACK_SECRET) {
+      return NextResponse.json(
+        { error: "Paystack is not configured on the server (missing PAYSTACK_SECRET_KEY)." },
+        { status: 503 }
+      );
+    }
+
+    if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || SUPABASE_SERVICE_KEY.startsWith("your-")) {
+      return NextResponse.json(
+        { error: "Database is not configured on the server." },
+        { status: 503 }
+      );
+    }
+
     const body = await req.json();
     const { orderType, customerName, customerEmail } = body;
 
@@ -43,6 +64,7 @@ export async function POST(req: NextRequest) {
     }
 
     const reference = generateReference();
+    const origin = getOrigin(req);
     let amountUsd = 0;
     let metadata: Record<string, unknown> = {};
 
@@ -65,12 +87,43 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      amountUsd = items.reduce(
-        (sum, item) => sum + item.priceUsd * item.quantity,
+      // Resolve authoritative server-side prices from Supabase / seed catalog
+      const supabase = createSupabase();
+      const itemIds = items.map((i) => i.id);
+      const { data: dbProducts } = await supabase
+        .from("ibaskin_products")
+        .select("id, title, category, price_usd")
+        .in("id", itemIds);
+
+      const dbMap = new Map((dbProducts || []).map((p) => [p.id, p]));
+      const seedMap = new Map(
+        [...INITIAL_BOOKS, ...INITIAL_MAGAZINES].map((p) => [p.id, p])
+      );
+
+      const resolvedItems = items.map((i) => {
+        const qty = Math.max(1, Math.floor(Number(i.quantity) || 1));
+        const dbProd = dbMap.get(i.id);
+        const seedProd = seedMap.get(i.id);
+        const unitPrice = dbProd
+          ? Number(dbProd.price_usd)
+          : seedProd
+          ? seedProd.priceUsd
+          : Number(i.priceUsd);
+        return {
+          id: i.id,
+          title: dbProd?.title || seedProd?.title || i.title,
+          category: dbProd?.category || seedProd?.category || i.category,
+          quantity: qty,
+          price_usd: unitPrice,
+        };
+      });
+
+      amountUsd = resolvedItems.reduce(
+        (sum, item) => sum + item.price_usd * item.quantity,
         0
       );
 
-      if (amountUsd < 0.5) {
+      if (!Number.isFinite(amountUsd) || amountUsd < 0.5) {
         return NextResponse.json(
           { error: "Order total must be at least $0.50 USD." },
           { status: 400 }
@@ -80,18 +133,11 @@ export async function POST(req: NextRequest) {
       metadata = {
         order_type: "catalog",
         customer_name: customerName,
-        items: items.map((i) => ({
-          id: i.id,
-          title: i.title,
-          category: i.category,
-          quantity: i.quantity,
-          price_usd: i.priceUsd,
-        })),
+        items: resolvedItems,
       };
 
-      // Insert pending order into Supabase
-      const supabase = createSupabase();
-      await supabase.from("ibaskin_orders").insert({
+      // Insert pending order into Supabase and abort if DB insert fails
+      const { error: insertError } = await supabase.from("ibaskin_orders").insert({
         paystack_reference: reference,
         order_type: "catalog",
         customer_name: customerName.trim(),
@@ -102,6 +148,14 @@ export async function POST(req: NextRequest) {
         items: metadata.items,
         created_at: new Date().toISOString(),
       });
+
+      if (insertError) {
+        console.error("Supabase order insert error:", insertError);
+        return NextResponse.json(
+          { error: "Could not create order record. Please try again." },
+          { status: 500 }
+        );
+      }
 
     // ── Donation / Foundation gift ────────────────────────────────────────────
     } else if (orderType === "donation") {
@@ -123,7 +177,7 @@ export async function POST(req: NextRequest) {
       };
 
       const supabase = createSupabase();
-      await supabase.from("ibaskin_donations").insert({
+      const { error: insertError } = await supabase.from("ibaskin_donations").insert({
         paystack_reference: reference,
         giving_type: givingType || "one_time",
         donor_name: customerName.trim(),
@@ -134,6 +188,14 @@ export async function POST(req: NextRequest) {
         note: note?.trim() || null,
         created_at: new Date().toISOString(),
       });
+
+      if (insertError) {
+        console.error("Supabase donation insert error:", insertError);
+        return NextResponse.json(
+          { error: "Could not create donation record. Please try again." },
+          { status: 500 }
+        );
+      }
 
     } else {
       return NextResponse.json(
@@ -156,7 +218,7 @@ export async function POST(req: NextRequest) {
           amount: usdCents(amountUsd),
           currency: "USD",
           reference,
-          callback_url: `${APP_URL}/checkout/verify?reference=${reference}&orderType=${orderType}`,
+          callback_url: `${origin}/checkout/verify?reference=${reference}&orderType=${orderType}`,
           metadata: {
             custom_fields: [
               {
