@@ -200,7 +200,7 @@ export default function CartDrawer() {
               </span>
             </button>
             <p className="text-[11px] text-center text-[#757575]">
-              Instant online reading (Heyzine) &amp; download link sent to your email. No account needed.
+              Instant online reading &amp; download link sent to your email. No account needed.
             </p>
           </form>
         )}
