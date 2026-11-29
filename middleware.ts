@@ -8,8 +8,13 @@ const ADMIN_COOKIE = "cfg_admin_token";
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Protect /locker admin routes (not the login API itself)
-  if (pathname.startsWith("/locker") && !pathname.startsWith("/api/admin/auth")) {
+  // /locker itself is the login page; allow it to render without redirecting to itself
+  if (pathname === "/locker" || pathname === "/locker/") {
+    return NextResponse.next();
+  }
+
+  // Protect /locker/* sub-routes (not the login API itself)
+  if (pathname.startsWith("/locker/") && !pathname.startsWith("/api/admin/auth")) {
     const token = req.cookies.get(ADMIN_COOKIE)?.value;
     if (!token) {
       return NextResponse.redirect(new URL("/locker", req.url));
