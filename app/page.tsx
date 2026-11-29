@@ -110,7 +110,8 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:gap-8 max-w-4xl">
+          <div className="flex justify-center">
+            <div className="grid grid-cols-2 gap-4 sm:gap-8 max-w-2xl w-full">
             {whatsNewItems.map((item) => (
               <article key={item.id} className="flex flex-col gap-3">
                 {item.ctaHref ? (
@@ -146,6 +147,7 @@ export default async function HomePage() {
                 </div>
               </article>
             ))}
+            </div>
           </div>
         </div>
       </section>
