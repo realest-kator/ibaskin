@@ -390,10 +390,10 @@ export default async function HomePage() {
               </h2>
             </div>
             <Link
-              href="/books"
+              href="/updates"
               className="text-sm font-medium text-[#0d503f] hover:underline underline-offset-4 inline-flex items-center gap-1"
             >
-              <span>Browse Releases</span>
+              <span>View All Updates</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

@@ -134,6 +134,11 @@ export default function SiteFooter() {
                   Watch
                 </Link>
               </li>
+              <li>
+                <Link href="/updates" className="hover:text-[#ffe51f] transition-colors">
+                  What&apos;s New
+                </Link>
+              </li>
             </ul>
           </div>
 

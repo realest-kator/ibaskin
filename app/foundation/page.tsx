@@ -3,6 +3,7 @@ import { Calendar, Heart, Users } from "lucide-react";
 import FoundationGiveCard from "../components/FoundationGiveCard";
 import CounselingRequestForm from "../components/CounselingRequestForm";
 import NewsletterBlock from "../components/NewsletterBlock";
+import { brand } from "@/lib/brand";
 
 export const metadata = {
   title: "Foundation",
@@ -118,7 +119,7 @@ export default function FoundationPage() {
               initiative — no account required, no fees, no judgment.
             </p>
             <a
-              href="mailto:iBaskinmedia@gmail.com?subject=Listening%20Ear%20Counseling%20Request"
+              href={`mailto:${brand.email}?subject=Listening%20Ear%20Counseling%20Request`}
               className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#1f1e1d] hover:bg-[#0d503f] text-white text-sm font-medium transition-colors"
             >
               Schedule a Conversation

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle, AlertCircle, Loader2, BookOpen } from "lucide-react";
 import { useCart } from "@/app/context/CartContext";
+import { brand } from "@/lib/brand";
 
 function CheckoutVerifyContent() {
   const params = useSearchParams();
@@ -115,10 +116,10 @@ function CheckoutVerifyContent() {
             <p className="text-xs text-[#757575]">
               If your payment was deducted, email us at{" "}
               <a
-                href="mailto:iBaskinmedia@gmail.com"
+                href={`mailto:${brand.email}`}
                 className="text-[#0d503f] underline underline-offset-4"
               >
-                iBaskinmedia@gmail.com
+                {brand.email}
               </a>{" "}
               with your Paystack reference: <strong>{reference}</strong>
             </p>

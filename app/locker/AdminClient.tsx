@@ -1933,6 +1933,23 @@ function SettingsTab({ showToast }: { showToast: (m: string, t?: "success" | "er
   const [settings, setSettings] = useState({ brand_email: "", social_youtube: "", social_instagram: "", social_facebook: "", social_tiktok: "" });
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    fetch("/api/admin/ibaskin/settings")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.settings) {
+          setSettings({
+            brand_email: d.settings.brand_email || "",
+            social_youtube: d.settings.social_youtube || "",
+            social_instagram: d.settings.social_instagram || "",
+            social_facebook: d.settings.social_facebook || "",
+            social_tiktok: d.settings.social_tiktok || "",
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const handleSave = async () => {
     setSaving(true);
     const res = await fetch("/api/admin/ibaskin/settings", {
@@ -1956,7 +1973,7 @@ function SettingsTab({ showToast }: { showToast: (m: string, t?: "success" | "er
             type="email"
             value={settings.brand_email}
             onChange={(e) => setSettings((s) => ({ ...s, brand_email: e.target.value }))}
-            placeholder="iBaskinmedia@gmail.com"
+            placeholder="Contact email"
             className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
           />
         </label>

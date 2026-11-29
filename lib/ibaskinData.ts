@@ -178,8 +178,8 @@ export async function getWatchVideos(): Promise<WatchVideo[]> {
   }
 }
 
-export async function getWhatsNewItems(): Promise<WhatsNewItem[]> {
-  if (!isSupabaseConfigured()) return INITIAL_WHATS_NEW;
+export async function getWhatsNewItems(limit = 6): Promise<WhatsNewItem[]> {
+  if (!isSupabaseConfigured()) return INITIAL_WHATS_NEW.slice(0, limit);
   try {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
@@ -188,9 +188,11 @@ export async function getWhatsNewItems(): Promise<WhatsNewItem[]> {
       .eq("status", "published")
       .order("pinned", { ascending: false })
       .order("date", { ascending: false })
-      .limit(6);
+      .limit(limit);
 
-    if (error || !data || data.length === 0) return INITIAL_WHATS_NEW;
+    if (error || !data || data.length === 0) {
+      return INITIAL_WHATS_NEW.slice(0, limit);
+    }
     return data.map((row) => ({
       id: String(row.id),
       title: String(row.title),

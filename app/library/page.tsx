@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Mail, ArrowRight, BookOpen, Loader2, CheckCircle } from "lucide-react";
+import { brand } from "@/lib/brand";
 
 // ── My Library — Passwordless Email Code Restore ──────────────────────────────
 // /library
@@ -169,7 +170,7 @@ export default function LibraryPage() {
                 No orders found for <strong>{email}</strong>. Try a different
                 email or{" "}
                 <a
-                  href="mailto:iBaskinmedia@gmail.com"
+                  href={`mailto:${brand.email}`}
                   className="text-[#0d503f] underline underline-offset-4"
                 >
                   contact us
