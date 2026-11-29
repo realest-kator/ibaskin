@@ -277,3 +277,40 @@ ALTER TABLE public.ibaskin_otp_codes ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public manage ibaskin otp codes" ON public.ibaskin_otp_codes;
 CREATE POLICY "Public manage ibaskin otp codes"
   ON public.ibaskin_otp_codes FOR ALL USING (true) WITH CHECK (true);
+
+-- ============================================================================
+-- 10. NEWSLETTER SUBSCRIBERS
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.newsletter_subscribers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email TEXT NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_email ON public.newsletter_subscribers(email);
+ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public insert newsletter subscribers" ON public.newsletter_subscribers;
+CREATE POLICY "Public insert newsletter subscribers"
+  ON public.newsletter_subscribers FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Admin read newsletter subscribers" ON public.newsletter_subscribers;
+CREATE POLICY "Admin read newsletter subscribers"
+  ON public.newsletter_subscribers FOR SELECT TO authenticated
+  USING (true);
+
+-- ============================================================================
+-- 11. SITE SETTINGS (Single-row key-value store, id = 'ibaskin')
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.site_settings (
+  id TEXT PRIMARY KEY,
+  settings JSONB NOT NULL DEFAULT '{}'::JSONB,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Admin manage site settings" ON public.site_settings;
+CREATE POLICY "Admin manage site settings"
+  ON public.site_settings FOR ALL TO authenticated
+  USING (true) WITH CHECK (true);
