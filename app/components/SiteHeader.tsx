@@ -82,7 +82,7 @@ export default function SiteHeader() {
 
             {exploreOpen && (
               <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-56">
-                <div className="bg-[#0d503f] rounded-[8px] shadow-xl overflow-hidden divide-y divide-white/15">
+                <div className="bg-[#0d503f] rounded-[8px] shadow-xl overflow-hidden py-1">
                   {EXPLORE_LINKS.map((item) => (
                     <Link
                       key={item.href}
@@ -161,7 +161,7 @@ export default function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="block py-2.5 text-[15px] font-medium text-[#1f1e1d] hover:text-[#0d503f] border-b border-black/5 last:border-b-0"
+                className="block py-2.5 text-[15px] font-medium text-[#1f1e1d] hover:text-[#0d503f]"
               >
                 {item.label}
               </Link>

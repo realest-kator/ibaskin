@@ -42,6 +42,69 @@ interface AdminSession {
   role: string;
 }
 
+function AdminUploadButton({
+  kind,
+  label,
+  onUploaded,
+}: {
+  kind: "image" | "ebook";
+  label: string;
+  onUploaded: (url: string) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("kind", kind);
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Upload failed");
+      } else if (data.url) {
+        onUploaded(data.url);
+      }
+    } catch {
+      setError("Network error while uploading");
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-end gap-1 shrink-0">
+      <input
+        ref={inputRef}
+        type="file"
+        accept={kind === "ebook" ? ".pdf,.epub,application/pdf,application/epub+zip" : "image/jpeg,image/png,image/webp,image/gif"}
+        onChange={handleFile}
+        className="hidden"
+      />
+      <button
+        type="button"
+        disabled={uploading}
+        onClick={() => inputRef.current?.click()}
+        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold bg-[#0d503f] text-white hover:bg-[#0a3f31] disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
+      >
+        {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+        <span>{uploading ? "Uploading..." : label}</span>
+      </button>
+      {error && <span className="text-[11px] text-red-600">{error}</span>}
+    </div>
+  );
+}
+
 type Tab =
   | "dashboard"
   | "catalog"
@@ -853,15 +916,24 @@ function CatalogForm({
           </label>
         </div>
 
-        <label className="space-y-1.5 block">
+        <div className="space-y-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Cover Image URL *</span>
-          <input
-            type="url"
-            value={form.cover_image || ""}
-            onChange={(e) => set("cover_image", e.target.value)}
-            className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
-          />
-        </label>
+          <div className="flex gap-2 items-start">
+            <input
+              type="url"
+              value={form.cover_image || ""}
+              onChange={(e) => set("cover_image", e.target.value)}
+              placeholder="https://res.cloudinary.com/..."
+              className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
+            />
+            <AdminUploadButton
+              kind="image"
+              label="Upload Image"
+              onUploaded={(url) => set("cover_image", url)}
+            />
+          </div>
+          <p className="text-[11px] text-[#757575]">Stored in Cloudinary (ibaskin_media/images).</p>
+        </div>
 
         <label className="space-y-1.5 block">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Heyzine Embed URL (online reader)</span>
@@ -872,17 +944,27 @@ function CatalogForm({
             className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
             placeholder="https://heyzine.com/flip-book/..."
           />
+          <p className="text-[11px] text-[#757575]">Shown as &ldquo;Read Online (Heyzine)&rdquo; to customers after payment.</p>
         </label>
 
-        <label className="space-y-1.5 block">
+        <div className="space-y-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Download File URL (PDF/eBook)</span>
-          <input
-            type="url"
-            value={form.download_file_url || ""}
-            onChange={(e) => set("download_file_url", e.target.value)}
-            className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
-          />
-        </label>
+          <div className="flex gap-2 items-start">
+            <input
+              type="url"
+              value={form.download_file_url || ""}
+              onChange={(e) => set("download_file_url", e.target.value)}
+              placeholder="https://res.cloudinary.com/..."
+              className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
+            />
+            <AdminUploadButton
+              kind="ebook"
+              label="Upload PDF/eBook"
+              onUploaded={(url) => set("download_file_url", url)}
+            />
+          </div>
+          <p className="text-[11px] text-[#757575]">Stored in Cloudinary (ibaskin_media/ebooks). Only accessible to paid customers via secure token.</p>
+        </div>
 
         <label className="space-y-1.5 block">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Description</span>
@@ -1616,15 +1698,22 @@ function WhatsNewForm({
           </label>
         </div>
 
-        <label className="space-y-1.5 block">
+        <div className="space-y-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Image URL</span>
-          <input
-            type="url"
-            value={form.image || ""}
-            onChange={(e) => set("image", e.target.value)}
-            className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
-          />
-        </label>
+          <div className="flex gap-2 items-start">
+            <input
+              type="url"
+              value={form.image || ""}
+              onChange={(e) => set("image", e.target.value)}
+              className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
+            />
+            <AdminUploadButton
+              kind="image"
+              label="Upload Image"
+              onUploaded={(url) => set("image", url)}
+            />
+          </div>
+        </div>
 
         <div className="flex flex-wrap gap-5 items-center">
           <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -1745,15 +1834,24 @@ function JournalTab({ showToast }: { showToast: (m: string, t?: "success" | "err
       </div>
       <div className="bg-white border border-[#1d1e1c14] p-6 space-y-4">
         {(["title", "slug", "category", "readTime", "coverImage", "publishedAt"] as const).map((f) => (
-          <label key={f} className="block space-y-1.5">
+          <div key={f} className="block space-y-1.5">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">{f === "readTime" ? "Read Time" : f === "coverImage" ? "Cover Image URL" : f === "publishedAt" ? "Published Date" : f.charAt(0).toUpperCase() + f.slice(1)}</span>
-            <input
-              type={f === "publishedAt" ? "date" : "text"}
-              value={(form as unknown as Record<string, string>)[f]}
-              onChange={(e) => setForm((p) => ({ ...p, [f]: e.target.value }))}
-              className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
-            />
-          </label>
+            <div className="flex gap-2 items-start">
+              <input
+                type={f === "publishedAt" ? "date" : "text"}
+                value={(form as unknown as Record<string, string>)[f]}
+                onChange={(e) => setForm((p) => ({ ...p, [f]: e.target.value }))}
+                className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
+              />
+              {f === "coverImage" && (
+                <AdminUploadButton
+                  kind="image"
+                  label="Upload Image"
+                  onUploaded={(url) => setForm((p) => ({ ...p, coverImage: url }))}
+                />
+              )}
+            </div>
+          </div>
         ))}
         <label className="block space-y-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Excerpt</span>

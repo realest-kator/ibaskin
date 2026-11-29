@@ -410,17 +410,6 @@ export const INITIAL_WHATS_NEW: WhatsNewItem[] = [
     ctaHref: "/watch",
     pinned: false,
   },
-  {
-    id: "wn-3",
-    title: "Interwoven",
-    tag: "Book Release",
-    summary: "Available on digital reader",
-    date: "2026-11-12",
-    image: "/images/ibaskin/4nRmKsFzTTWhmRNkIYrJ6VcjnBAabe5.png",
-    ctaLabel: "Get Interwoven",
-    ctaHref: "/books",
-    pinned: false,
-  },
 ];
 
 export const FOUNDATION_GIVING_TIERS = [

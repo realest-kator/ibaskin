@@ -4,7 +4,6 @@ import { BookOpen, Music, Play } from "lucide-react";
 import {
   HERO_VISUAL_CARDS,
   INITIAL_WHATS_NEW,
-  WEEKLY_FEATURES,
   WhatsNewItem,
 } from "./data/ibaskin";
 import NewsletterBlock from "./components/NewsletterBlock";
@@ -20,7 +19,7 @@ async function getWhatsNew(): Promise<WhatsNewItem[]> {
       .eq("status", "published")
       .order("pinned", { ascending: false })
       .order("date", { ascending: false })
-      .limit(6);
+      .limit(2);
 
     if (error || !data || data.length === 0) return INITIAL_WHATS_NEW;
 
@@ -40,30 +39,8 @@ async function getWhatsNew(): Promise<WhatsNewItem[]> {
   }
 }
 
-function DayCalendarBadge({ day }: { day: string }) {
-  return (
-    <div className="w-8 h-8 shrink-0 flex flex-col items-center justify-center rounded-[5px] border-[1.5px] border-[#1f1e1d] bg-white overflow-hidden">
-      <div className="w-full h-[6px] bg-[#1f1e1d] flex items-center justify-around px-1">
-        <span className="w-[2px] h-[2px] rounded-full bg-white" />
-        <span className="w-[2px] h-[2px] rounded-full bg-white" />
-      </div>
-      <span className="text-[9px] font-bold leading-none text-[#1f1e1d] py-1">
-        {day}
-      </span>
-    </div>
-  );
-}
-
-const WEEKLY_WIDTH_CLASSES = [
-  "lg:w-[58%]",
-  "lg:w-[68%]",
-  "lg:w-[78%]",
-  "lg:w-[88%]",
-  "lg:w-full",
-];
-
 export default async function HomePage() {
-  const whatsNewItems = await getWhatsNew();
+  const whatsNewItems = (await getWhatsNew()).slice(0, 2);
   const tickerCards = [...HERO_VISUAL_CARDS, ...HERO_VISUAL_CARDS];
 
   return (
@@ -133,7 +110,7 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 gap-4 sm:gap-8 max-w-4xl">
             {whatsNewItems.map((item) => (
               <article key={item.id} className="flex flex-col gap-3">
                 {item.ctaHref ? (
@@ -168,35 +145,6 @@ export default async function HomePage() {
                   </p>
                 </div>
               </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. OUR WEEKLY FEATURES (Exact Framer Vertical Staggered Rows) */}
-      <section
-        id="cta1"
-        className="bg-white border-b border-black/10 py-16 sm:py-20 px-4 sm:px-8 lg:px-12"
-      >
-        <div className="max-w-[1000px] mx-auto">
-          <h2 className="font-display text-[32px] sm:text-[44px] lg:text-[48px] font-semibold tracking-[-0.02em] leading-[1.2] text-[#1f1e1d] text-center mb-10 sm:mb-12">
-            Our weekly features
-          </h2>
-
-          <div className="flex flex-col gap-3.5 sm:gap-4">
-            {WEEKLY_FEATURES.map((item, idx) => (
-              <Link
-                key={item.day}
-                href={item.href}
-                className={`group w-full ${
-                  WEEKLY_WIDTH_CLASSES[idx] || "lg:w-full"
-                } bg-[#f9f9f9] rounded-[8px] px-5 sm:px-7 py-4 sm:py-5 border border-[#1d1e1c0d] hover:border-[#0d503f]/40 hover:bg-[#fff8f5] transition-colors flex items-center gap-4 sm:gap-5`}
-              >
-                <DayCalendarBadge day={item.day} />
-                <span className="font-display italic text-[20px] sm:text-[26px] text-[#666662] group-hover:text-[#0d503f] transition-colors leading-snug">
-                  {item.title}
-                </span>
-              </Link>
             ))}
           </div>
         </div>

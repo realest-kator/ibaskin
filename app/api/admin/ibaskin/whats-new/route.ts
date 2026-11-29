@@ -87,6 +87,22 @@ export async function POST(req: NextRequest) {
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
+
+    // Keep at most 2 items in What's New: delete the oldest beyond the newest 2
+    const { data: allItems } = await supabase
+      .from("ibaskin_whats_new")
+      .select("id, pinned, date")
+      .order("pinned", { ascending: false })
+      .order("date", { ascending: false })
+      .order("id", { ascending: false });
+
+    if (allItems && allItems.length > 2) {
+      const idsToDelete = allItems.slice(2).map((item) => item.id);
+      if (idsToDelete.length > 0) {
+        await supabase.from("ibaskin_whats_new").delete().in("id", idsToDelete);
+      }
+    }
+
     return NextResponse.json({ item: data }, { status: 201 });
   } catch (error) {
     console.error("WhatsNew POST error:", error);
