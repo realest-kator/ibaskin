@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Music, Play } from "lucide-react";
+import { BookOpen, Music, Play } from "lucide-react";
 import {
   HERO_VISUAL_CARDS,
   INITIAL_WHATS_NEW,
@@ -121,7 +121,59 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. OUR WEEKLY FEATURES (Exact Framer Vertical Staggered Rows) */}
+      {/* 2. WHAT'S NEW AT IBASKIN — immediately after hero as advertisement/discovery strip */}
+      <section className="bg-white border-b border-black/10 py-14 sm:py-16 px-4 sm:px-8 lg:px-12">
+        <div className="max-w-[1160px] mx-auto">
+          <div className="mb-8 sm:mb-10">
+            <h2 className="font-display text-[28px] sm:text-[40px] font-semibold tracking-[-0.02em] text-[#1f1e1d] leading-tight">
+              What&apos;s New at iBaskin
+            </h2>
+            <p className="text-[#666662] text-[15px] sm:text-[17px] leading-relaxed mt-2">
+              Fresh stories, publications and expressions from our world.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {whatsNewItems.map((item) => (
+              <article key={item.id} className="flex flex-col gap-3">
+                {item.ctaHref ? (
+                  <Link href={item.ctaHref} className="block group">
+                    {item.image && (
+                      <div className="aspect-[3/4] rounded-[8px] overflow-hidden bg-[#f5f5f5]">
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                        />
+                      </div>
+                    )}
+                  </Link>
+                ) : (
+                  item.image && (
+                    <div className="aspect-[3/4] rounded-[8px] overflow-hidden bg-[#f5f5f5]">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )
+                )}
+                <div>
+                  <p className="font-display text-[16px] sm:text-[18px] font-semibold text-[#1f1e1d] leading-snug">
+                    {item.title}
+                  </p>
+                  <p className="text-[13px] sm:text-[14px] text-[#666662] mt-0.5 leading-snug">
+                    {item.summary}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. OUR WEEKLY FEATURES (Exact Framer Vertical Staggered Rows) */}
       <section
         id="cta1"
         className="bg-white border-b border-black/10 py-16 sm:py-20 px-4 sm:px-8 lg:px-12"
@@ -359,72 +411,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6. WHAT'S NEW AT IBASKIN (Dynamic Updates) */}
-      <section className="bg-[#f9f9f9] border-t border-black/10 py-14 sm:py-16 px-4 sm:px-8 lg:px-12">
-        <div className="max-w-[1160px] mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-[1px] text-[#d44c0c] font-display">
-                Updates
-              </div>
-              <h2 className="font-display text-[28px] sm:text-[38px] font-semibold tracking-[-0.02em] text-[#1f1e1d] mt-1">
-                What&apos;s New at iBaskin
-              </h2>
-            </div>
-            <Link
-              href="/updates"
-              className="text-sm font-medium text-[#0d503f] hover:underline underline-offset-4 inline-flex items-center gap-1"
-            >
-              <span>View All Updates</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {whatsNewItems.map((item) => (
-              <article
-                key={item.id}
-                className="bg-white rounded-[8px] border border-[#1d1e1c14] flex flex-col justify-between overflow-hidden"
-              >
-                {item.image && (
-                  <div className="aspect-[16/10] bg-[#f5f5f5] overflow-hidden">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#0d503f]">
-                      <span>{item.tag}</span>
-                      <span className="text-[#757575]">{item.date}</span>
-                    </div>
-                    <h3 className="font-display text-xl font-semibold text-[#1f1e1d] leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-[#666662] leading-relaxed">
-                      {item.summary}
-                    </p>
-                  </div>
-                  {item.ctaHref && item.ctaLabel && (
-                    <Link
-                      href={item.ctaHref}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0d503f] hover:text-[#d44c0c] transition-colors pt-2"
-                    >
-                      <span>{item.ctaLabel}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. NEWSLETTER */}
+      {/* 6. NEWSLETTER */}
       <section className="bg-white border-t border-black/10 py-14 sm:py-16 px-4 sm:px-8 lg:px-12">
         <div className="max-w-[900px] mx-auto">
           <NewsletterBlock />
