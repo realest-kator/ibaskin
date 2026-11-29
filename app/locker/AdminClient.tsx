@@ -196,7 +196,7 @@ function LoginScreen({ onLogin }: { onLogin: (s: AdminSession) => void }) {
             iBaskin
           </span>
           <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#ffe51f]">
-            Admin · /locker
+            Admin Portal
           </span>
         </div>
         <form
