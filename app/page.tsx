@@ -102,13 +102,13 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* Horizontal Ticker Strip (Touch-scrollable on mobile, smooth marquee on desktop) */}
+        {/* Horizontal Ticker Strip — marquee on all screen sizes */}
         <div id="thumbnail" className="mt-12 sm:mt-14 w-full overflow-hidden">
-          <div className="flex md:hidden gap-4 px-4 overflow-x-auto no-scrollbar snap-x snap-mandatory">
-            {HERO_VISUAL_CARDS.map((card) => (
+          <div className="animate-ibaskin-ticker gap-3 sm:gap-5 px-2">
+            {tickerCards.map((card, idx) => (
               <div
-                key={card.src}
-                className="snap-center shrink-0 w-[72vw] max-w-[300px] aspect-[0.905/1] rounded-[8px] overflow-hidden bg-[#f5f5f5]"
+                key={`${card.src}-${idx}`}
+                className="shrink-0 w-[58vw] max-w-[260px] sm:w-[300px] lg:w-[362px] aspect-[0.905/1] rounded-[8px] overflow-hidden bg-[#f5f5f5]"
               >
                 <img
                   src={card.src}
@@ -117,23 +117,6 @@ export default async function HomePage() {
                 />
               </div>
             ))}
-          </div>
-
-          <div className="hidden md:block w-full overflow-hidden">
-            <div className="animate-ibaskin-ticker gap-5 px-2">
-              {tickerCards.map((card, idx) => (
-                <div
-                  key={`${card.src}-${idx}`}
-                  className="shrink-0 w-[300px] lg:w-[362px] aspect-[0.905/1] rounded-[8px] overflow-hidden bg-[#f5f5f5]"
-                >
-                  <img
-                    src={card.src}
-                    alt={card.alt}
-                    className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
-                  />
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>

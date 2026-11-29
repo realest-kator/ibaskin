@@ -90,11 +90,21 @@ img, video {
 .animate-ibaskin-ticker {
   display: flex;
   width: max-content;
-  animation: ibaskin-ticker 38s linear infinite;
+  /* Faster on small screens, slower on md+ */
+  animation: ibaskin-ticker 26s linear infinite;
 }
 
-.animate-ibaskin-ticker:hover {
-  animation-play-state: paused;
+@media (min-width: 768px) {
+  .animate-ibaskin-ticker {
+    animation-duration: 38s;
+  }
+}
+
+/* Pause on hover only on true pointer devices — not on touch */
+@media (hover: hover) and (pointer: fine) {
+  .animate-ibaskin-ticker:hover {
+    animation-play-state: paused;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
