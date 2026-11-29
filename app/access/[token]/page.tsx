@@ -2,7 +2,11 @@ import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import React from "react";
 import Link from "next/link";
-import { BookOpen, Download, ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { INITIAL_BOOKS, INITIAL_MAGAZINES } from "@/app/data/ibaskin";
+import AccessReaderClient, {
+  PurchasedItemWithReader,
+} from "./AccessReaderClient";
 
 // ── Gated Digital Reader + Download Page ─────────────────────────────────────
 // /access/[token]
@@ -71,6 +75,28 @@ export default async function AccessPage({
     price_usd: number;
   }> = order.items || [];
 
+  const itemIds = items.map((i) => i.id);
+  const { data: products } = itemIds.length
+    ? await supabase
+        .from("ibaskin_products")
+        .select("id, heyzine_embed_url")
+        .in("id", itemIds)
+    : { data: [] };
+
+  const productMap = new Map(
+    (products || []).map((p) => [p.id, p.heyzine_embed_url as string | null])
+  );
+  const seedList = [...INITIAL_BOOKS, ...INITIAL_MAGAZINES];
+
+  const itemsWithReader: PurchasedItemWithReader[] = items.map((item) => {
+    const dbUrl = productMap.get(item.id) || null;
+    const seedUrl = seedList.find((s) => s.id === item.id)?.heyzineEmbedUrl || null;
+    return {
+      ...item,
+      heyzineEmbedUrl: dbUrl || seedUrl,
+    };
+  });
+
   return (
     <div className="bg-[#f9f9f9] text-[#1f1e1d] min-h-screen">
       {/* Header */}
@@ -93,50 +119,13 @@ export default async function AccessPage({
         </p>
       </section>
 
-      {/* Items */}
-      <section className="max-w-5xl mx-auto px-5 sm:px-8 pb-20 space-y-6">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="bg-white border border-[#1d1e1c14] p-6 sm:p-8 space-y-4"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#d44c0c]">
-                  {item.category}
-                </div>
-                <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1f1e1d]">
-                  {item.title}
-                </h2>
-              </div>
-              <span className="text-sm font-semibold text-[#1f1e1d] shrink-0">
-                ${item.price_usd.toFixed(2)} USD
-              </span>
-            </div>
-
-            <div className="flex flex-wrap gap-3 pt-2">
-              {/* Read Online (Heyzine) — URL served from Supabase products table */}
-              <a
-                href={`/api/reader?orderId=${order.id}&itemId=${item.id}&token=${token}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0d503f] hover:bg-[#0d4c3b] text-white text-sm font-medium transition-colors"
-              >
-                <BookOpen className="w-4 h-4" />
-                Read Online (Heyzine)
-              </a>
-
-              {/* Download */}
-              <a
-                href={`/api/download?orderId=${order.id}&itemId=${item.id}&token=${token}`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#0d503f] text-[#0d503f] text-sm font-medium hover:bg-[#0d503f] hover:text-white transition-colors"
-              >
-                <Download className="w-4 h-4" />
-                Download PDF / eBook
-              </a>
-            </div>
-          </div>
-        ))}
+      {/* Items with embedded Heyzine flipbook reader */}
+      <section className="max-w-5xl mx-auto px-5 sm:px-8 pb-20">
+        <AccessReaderClient
+          orderId={order.id}
+          token={token}
+          items={itemsWithReader}
+        />
       </section>
 
       {/* Footer CTA */}
