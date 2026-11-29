@@ -1,0 +1,10 @@
+{
+  "framework": "nextjs",
+  "outputDirectory": ".next",
+  "crons": [
+    {
+      "path": "/api/cron/keepalive",
+      "schedule": "0 12 * * *"
+    }
+  ]
+}

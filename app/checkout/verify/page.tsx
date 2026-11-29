@@ -1,0 +1,150 @@
+"use client";
+
+import React, { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { CheckCircle, AlertCircle, Loader2, BookOpen } from "lucide-react";
+import { useCart } from "@/app/context/CartContext";
+
+function CheckoutVerifyContent() {
+  const params = useSearchParams();
+  const reference = params.get("reference");
+  const orderType = params.get("orderType") || "catalog";
+  const { clearCart } = useCart();
+
+  const [status, setStatus] = useState<"loading" | "success" | "error">(
+    "loading"
+  );
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!reference) {
+      setStatus("error");
+      setError("No payment reference found.");
+      return;
+    }
+
+    async function verify() {
+      try {
+        const res = await fetch(
+          `/api/paystack/verify?reference=${encodeURIComponent(reference!)}&orderType=${orderType}`
+        );
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          setStatus("error");
+          setError(data.error || "Payment could not be verified.");
+          return;
+        }
+
+        setStatus("success");
+        if (data.accessToken) setAccessToken(data.accessToken);
+        clearCart();
+      } catch {
+        setStatus("error");
+        setError("Network error while verifying payment.");
+      }
+    }
+
+    verify();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reference, orderType]);
+
+  return (
+    <div className="min-h-[70vh] flex items-center justify-center px-5 py-20">
+      <div className="max-w-md w-full bg-white border border-[#1d1e1c14] p-10 text-center space-y-6">
+        {status === "loading" && (
+          <>
+            <Loader2 className="w-10 h-10 text-[#0d503f] animate-spin mx-auto" />
+            <h1 className="font-display text-2xl font-semibold text-[#1f1e1d]">
+              Confirming your payment…
+            </h1>
+            <p className="text-sm text-[#666662]">
+              Please wait while we verify your Paystack transaction.
+            </p>
+          </>
+        )}
+
+        {status === "success" && (
+          <>
+            <CheckCircle className="w-10 h-10 text-[#0d503f] mx-auto" />
+            <h1 className="font-display text-2xl font-semibold text-[#1f1e1d]">
+              {orderType === "donation"
+                ? "Thank you for your gift!"
+                : "Payment confirmed!"}
+            </h1>
+            <p className="text-sm text-[#666662] leading-relaxed">
+              {orderType === "donation"
+                ? "Your gift has been received by the iBaskin Foundation. A receipt has been sent to your email."
+                : "Your order is confirmed. A receipt and your personal access link have been sent to your email."}
+            </p>
+
+            {accessToken && (
+              <Link
+                href={`/access/${accessToken}`}
+                className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#0d503f] hover:bg-[#0d4c3b] text-white text-sm font-medium transition-colors"
+              >
+                <BookOpen className="w-4 h-4" />
+                Open My Library
+              </Link>
+            )}
+
+            <div className="pt-2 text-xs text-[#757575]">
+              <p>
+                Check your email for the access link — you can return anytime
+                without an account.
+              </p>
+              <Link
+                href="/"
+                className="inline-block mt-3 text-[#0d503f] hover:underline underline-offset-4"
+              >
+                Back to iBaskin Media
+              </Link>
+            </div>
+          </>
+        )}
+
+        {status === "error" && (
+          <>
+            <AlertCircle className="w-10 h-10 text-[#d44c0c] mx-auto" />
+            <h1 className="font-display text-2xl font-semibold text-[#1f1e1d]">
+              Verification failed
+            </h1>
+            <p className="text-sm text-[#666662] leading-relaxed">{error}</p>
+            <p className="text-xs text-[#757575]">
+              If your payment was deducted, email us at{" "}
+              <a
+                href="mailto:iBaskinmedia@gmail.com"
+                className="text-[#0d503f] underline underline-offset-4"
+              >
+                iBaskinmedia@gmail.com
+              </a>{" "}
+              with your Paystack reference: <strong>{reference}</strong>
+            </p>
+            <Link
+              href="/"
+              className="inline-block text-sm text-[#0d503f] hover:underline underline-offset-4"
+            >
+              Return Home
+            </Link>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function CheckoutVerifyPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[70vh] flex items-center justify-center px-5 py-20">
+          <Loader2 className="w-10 h-10 text-[#0d503f] animate-spin" />
+        </div>
+      }
+    >
+      <CheckoutVerifyContent />
+    </Suspense>
+  );
+}
