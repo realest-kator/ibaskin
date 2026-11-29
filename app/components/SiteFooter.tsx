@@ -196,7 +196,18 @@ export default function SiteFooter() {
         </div>
 
         <div className="mt-14 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/70">
-          <p>&copy; {new Date().getFullYear()} iBaskin Media. All rights reserved.</p>
+          <p>
+            &copy; {new Date().getFullYear()}{" "}
+            <a
+              href="https://kator.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white underline underline-offset-4 transition-colors"
+            >
+              iBaskin Media
+            </a>
+            . All rights reserved.
+          </p>
           <div className="flex items-center gap-5">
             <Link href="/foundation" className="hover:text-white transition-colors">
               Foundation
