@@ -33,6 +33,8 @@ import {
   Upload,
   ExternalLink,
   BookMarked,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -100,7 +102,7 @@ function AdminUploadButton({
         {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
         <span>{uploading ? "Uploading..." : label}</span>
       </button>
-      {error && <span className="text-[11px] text-red-600">{error}</span>}
+      {error && <span className="text-[11px] text-[#d44c0c]">{error}</span>}
     </div>
   );
 }
@@ -131,6 +133,8 @@ interface Product {
   badge?: string;
   featured: boolean;
   active: boolean;
+  year_or_issue?: string;
+  external_url?: string;
 }
 
 interface JournalPost {
@@ -176,6 +180,8 @@ interface Submission {
   author_email: string;
   title: string;
   excerpt?: string;
+  content?: string;
+  admin_notes?: string;
   status: string;
   created_at: string;
 }
@@ -833,6 +839,8 @@ function CatalogForm({
       description: "",
       featured: false,
       active: true,
+      year_or_issue: "",
+      external_url: "",
     }
   );
 
@@ -975,6 +983,40 @@ function CatalogForm({
             className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none resize-none"
           />
         </label>
+
+        <label className="space-y-1.5 block">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Subtitle</span>
+          <input
+            type="text"
+            value={form.subtitle || ""}
+            onChange={(e) => set("subtitle", e.target.value)}
+            className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none rounded"
+          />
+        </label>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="space-y-1.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Year / Issue</span>
+            <input
+              type="text"
+              value={form.year_or_issue || ""}
+              onChange={(e) => set("year_or_issue", e.target.value)}
+              placeholder="e.g. 2024 or October 2026"
+              className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none rounded"
+            />
+          </label>
+          <div className="space-y-1.5">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-[#757575] mb-1">External URL</span>
+            <input
+              type="url"
+              value={form.external_url || ""}
+              onChange={(e) => set("external_url", e.target.value)}
+              placeholder="https://..."
+              className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none rounded"
+            />
+            <p className="text-[11px] text-[#757575]">Link to external store (optional)</p>
+          </div>
+        </div>
 
         <div className="flex flex-wrap gap-5">
           <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -1127,7 +1169,7 @@ function OrdersTab({
                   <td className="px-4 py-3">
                     <div className="font-medium">{o.customer_name}</div>
                     <div className="text-xs text-[#757575]">{o.customer_email}</div>
-                    <div className="text-[11px] text-[#c8c8c8] font-mono">{o.paystack_reference}</div>
+                    <div className="text-[11px] text-[#757575] font-mono">{o.paystack_reference}</div>
                   </td>
                   <td className="px-4 py-3 font-semibold">${Number(o.amount_usd).toFixed(2)} USD</td>
                   <td className="px-4 py-3">
@@ -1299,8 +1341,18 @@ function SubmissionsTab({
       message: string;
       status: string;
       created_at: string;
+      preferred_time?: string;
+      scheduled_at?: string;
+      admin_notes?: string;
     }>
   >([]);
+
+  const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
+  const [notesDraft, setNotesDraft] = useState<Record<string, string>>({});
+  const [savingNotes, setSavingNotes] = useState<Record<string, boolean>>({});
+  const [expandedCounseling, setExpandedCounseling] = useState<Record<string, boolean>>({});
+  const [counselingDraft, setCounselingDraft] = useState<Record<string, { scheduled_at?: string; admin_notes?: string }>>({});
+  const [savingCounseling, setSavingCounseling] = useState<Record<string, boolean>>({});
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -1337,6 +1389,34 @@ function SubmissionsTab({
     } else {
       showToast("Update failed", "error");
     }
+  };
+
+  const saveNotes = async (id: string) => {
+    setSavingNotes((p) => ({ ...p, [id]: true }));
+    const res = await fetch(`/api/admin/ibaskin/submissions/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ admin_notes: notesDraft[id] ?? "" }),
+    });
+    setSavingNotes((p) => ({ ...p, [id]: false }));
+    if (res.ok) showToast("Notes saved");
+    else showToast("Save failed", "error");
+  };
+
+  const saveCounseling = async (id: string) => {
+    setSavingCounseling((p) => ({ ...p, [id]: true }));
+    const draft = counselingDraft[id] ?? {};
+    const res = await fetch(`/api/admin/ibaskin/counseling/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        scheduled_at: draft.scheduled_at,
+        admin_notes: draft.admin_notes ?? "",
+      }),
+    });
+    setSavingCounseling((p) => ({ ...p, [id]: false }));
+    if (res.ok) showToast("Counseling updated");
+    else showToast("Save failed", "error");
   };
 
   return (
@@ -1376,37 +1456,84 @@ function SubmissionsTab({
             </thead>
             <tbody>
               {submissions.map((s) => (
-                <tr key={s.id} className="border-b border-[#1d1e1c14] last:border-0 hover:bg-[#f9f9f9]">
-                  <td className="px-4 py-3">
-                    <div className="font-medium">{s.author_name}</div>
-                    <div className="text-xs text-[#757575]">{s.author_email}</div>
-                  </td>
-                  <td className="px-4 py-3 font-medium max-w-[180px] truncate">{s.title}</td>
-                  <td className="px-4 py-3">
-                    <select
-                      value={s.status}
-                      onChange={(e) => updateStatus("submission", s.id, e.target.value)}
-                      className="text-xs border border-[#1d1e1c14] px-2 py-1 outline-none bg-white cursor-pointer"
-                    >
-                      <option value="new">New</option>
-                      <option value="reviewed">Reviewed</option>
-                      <option value="published">Published</option>
-                      <option value="archived">Archived</option>
-                    </select>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-[#757575]">
-                    {new Date(s.created_at).toLocaleDateString("en-US")}
-                  </td>
-                  <td className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => updateStatus("submission", s.id, "archived")}
-                      className="text-xs text-[#d44c0c] hover:underline cursor-pointer"
-                    >
-                      Archive
-                    </button>
-                  </td>
-                </tr>
+                <React.Fragment key={s.id}>
+                  <tr className="border-b border-[#1d1e1c14] hover:bg-[#f9f9f9]">
+                    <td className="px-4 py-3">
+                      <div className="font-medium">{s.author_name}</div>
+                      <div className="text-xs text-[#757575]">{s.author_email}</div>
+                    </td>
+                    <td className="px-4 py-3 font-medium max-w-[180px] truncate">{s.title}</td>
+                    <td className="px-4 py-3">
+                      <select
+                        value={s.status}
+                        onChange={(e) => updateStatus("submission", s.id, e.target.value)}
+                        className="text-xs border border-[#1d1e1c14] px-2 py-1 outline-none bg-white cursor-pointer"
+                      >
+                        <option value="new">New</option>
+                        <option value="reviewed">Reviewed</option>
+                        <option value="published">Published</option>
+                        <option value="archived">Archived</option>
+                      </select>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[#757575]">
+                      {new Date(s.created_at).toLocaleDateString("en-US")}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedRows((p) => ({ ...p, [s.id]: !p[s.id] }))}
+                          className="text-xs text-[#0d503f] hover:underline cursor-pointer"
+                        >
+                          {expandedRows[s.id] ? "Less" : "View"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateStatus("submission", s.id, "archived")}
+                          className="text-xs text-[#d44c0c] hover:underline cursor-pointer"
+                        >
+                          Archive
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  {expandedRows[s.id] && (
+                    <tr className="border-b border-[#1d1e1c14] bg-[#f9f9f9]">
+                      <td colSpan={5} className="px-4 py-4 space-y-3">
+                        {(s as unknown as { excerpt?: string }).excerpt && (
+                          <div>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-[#757575] mb-1">Excerpt</p>
+                            <p className="text-sm text-[#666662]">{(s as unknown as { excerpt?: string }).excerpt}</p>
+                          </div>
+                        )}
+                        {(s as unknown as { content?: string }).content && (
+                          <div>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-[#757575] mb-1">Content</p>
+                            <p className="text-sm text-[#666662] whitespace-pre-wrap">{(s as unknown as { content?: string }).content}</p>
+                          </div>
+                        )}
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-[#757575] mb-1">Admin Notes</p>
+                          <textarea
+                            rows={3}
+                            value={notesDraft[s.id] ?? (s as unknown as { admin_notes?: string }).admin_notes ?? ""}
+                            onChange={(e) => setNotesDraft((p) => ({ ...p, [s.id]: e.target.value }))}
+                            className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none resize-none"
+                            placeholder="Internal notes..."
+                          />
+                          <button
+                            type="button"
+                            onClick={() => saveNotes(s.id)}
+                            disabled={savingNotes[s.id]}
+                            className="mt-2 px-4 py-2 bg-[#0d503f] text-white text-xs font-medium hover:bg-[#0d4c3b] disabled:opacity-50 cursor-pointer"
+                          >
+                            {savingNotes[s.id] ? "Saving..." : "Save Notes"}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
               ))}
               {submissions.length === 0 && (
                 <tr>
@@ -1427,36 +1554,86 @@ function SubmissionsTab({
                 <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#757575]">Message</th>
                 <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#757575]">Status</th>
                 <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#757575]">Date</th>
+                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#757575]">Actions</th>
               </tr>
             </thead>
             <tbody>
               {counselingRequests.map((r) => (
-                <tr key={r.id} className="border-b border-[#1d1e1c14] last:border-0 hover:bg-[#f9f9f9]">
-                  <td className="px-4 py-3">
-                    <div className="font-medium">{r.requester_name}</div>
-                    <div className="text-xs text-[#757575]">{r.requester_email}</div>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-[#666662] max-w-[220px] truncate">{r.message}</td>
-                  <td className="px-4 py-3">
-                    <select
-                      value={r.status}
-                      onChange={(e) => updateStatus("counseling", r.id, e.target.value)}
-                      className="text-xs border border-[#1d1e1c14] px-2 py-1 outline-none bg-white cursor-pointer"
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="scheduled">Scheduled</option>
-                      <option value="completed">Completed</option>
-                      <option value="archived">Archived</option>
-                    </select>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-[#757575]">
-                    {new Date(r.created_at).toLocaleDateString("en-US")}
-                  </td>
-                </tr>
+                <React.Fragment key={r.id}>
+                  <tr className="border-b border-[#1d1e1c14] hover:bg-[#f9f9f9]">
+                    <td className="px-4 py-3">
+                      <div className="font-medium">{r.requester_name}</div>
+                      <div className="text-xs text-[#757575]">{r.requester_email}</div>
+                      {r.preferred_time && (
+                        <div className="text-xs text-[#666662] mt-0.5">Preferred: {r.preferred_time}</div>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[#666662] max-w-[220px]">
+                      <p className={expandedCounseling[r.id] ? "" : "truncate"}>{r.message}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <select
+                        value={r.status}
+                        onChange={(e) => updateStatus("counseling", r.id, e.target.value)}
+                        className="text-xs border border-[#1d1e1c14] px-2 py-1 outline-none bg-white cursor-pointer"
+                      >
+                        <option value="pending">Pending</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="completed">Completed</option>
+                        <option value="archived">Archived</option>
+                      </select>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[#757575]">
+                      {new Date(r.created_at).toLocaleDateString("en-US")}
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedCounseling((p) => ({ ...p, [r.id]: !p[r.id] }))}
+                        className="text-xs text-[#0d503f] hover:underline cursor-pointer"
+                      >
+                        {expandedCounseling[r.id] ? "Less" : "Details"}
+                      </button>
+                    </td>
+                  </tr>
+                  {expandedCounseling[r.id] && (
+                    <tr className="border-b border-[#1d1e1c14] bg-[#f9f9f9]">
+                      <td colSpan={5} className="px-4 py-4 space-y-3">
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-[#757575] mb-1">Schedule Session</p>
+                          <input
+                            type="datetime-local"
+                            value={counselingDraft[r.id]?.scheduled_at ?? r.scheduled_at ?? ""}
+                            onChange={(e) => setCounselingDraft((p) => ({ ...p, [r.id]: { ...p[r.id], scheduled_at: e.target.value } }))}
+                            className="px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
+                          />
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-[#757575] mb-1">Admin Notes</p>
+                          <textarea
+                            rows={3}
+                            value={counselingDraft[r.id]?.admin_notes ?? r.admin_notes ?? ""}
+                            onChange={(e) => setCounselingDraft((p) => ({ ...p, [r.id]: { ...p[r.id], admin_notes: e.target.value } }))}
+                            className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none resize-none"
+                            placeholder="Internal notes..."
+                          />
+                          <button
+                            type="button"
+                            onClick={() => saveCounseling(r.id)}
+                            disabled={savingCounseling[r.id]}
+                            className="mt-2 px-4 py-2 bg-[#0d503f] text-white text-xs font-medium hover:bg-[#0d4c3b] disabled:opacity-50 cursor-pointer"
+                          >
+                            {savingCounseling[r.id] ? "Saving..." : "Save"}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
               ))}
               {counselingRequests.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-4 py-10 text-center text-sm text-[#757575]">
+                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-[#757575]">
                     No counseling requests yet.
                   </td>
                 </tr>
@@ -1773,11 +1950,13 @@ interface JournalFormState {
   coverImage: string;
   publishedAt: string;
   content: string; // newline-separated paragraphs in the form
+  status: "draft" | "published" | "archived";
 }
 
 const BLANK_JOURNAL: JournalFormState = {
   slug: "", title: "", category: "Faith", readTime: "5 min read",
   excerpt: "", coverImage: "", publishedAt: new Date().toISOString().split("T")[0], content: "",
+  status: "draft",
 };
 
 function JournalTab({ showToast }: { showToast: (m: string, t?: "success" | "error") => void }) {
@@ -1801,7 +1980,11 @@ function JournalTab({ showToast }: { showToast: (m: string, t?: "success" | "err
 
   const openNew = () => { setForm(BLANK_JOURNAL); setEditing(true); };
   const openEdit = (a: JournalFormState) => {
-    setForm({ ...a, content: Array.isArray((a as unknown as { content?: string[] }).content) ? (a as unknown as { content: string[] }).content.join("\n\n") : ((a as unknown as { content?: string }).content ?? "") });
+    setForm({
+      ...a,
+      content: Array.isArray((a as unknown as { content?: string[] }).content) ? (a as unknown as { content: string[] }).content.join("\n\n") : ((a as unknown as { content?: string }).content ?? ""),
+      status: (a as unknown as { status?: "draft" | "published" | "archived" }).status ?? "draft",
+    });
     setEditing(true);
   };
   const cancel = () => { setEditing(false); setForm(BLANK_JOURNAL); };
@@ -1853,6 +2036,18 @@ function JournalTab({ showToast }: { showToast: (m: string, t?: "success" | "err
             </div>
           </div>
         ))}
+        <div className="block space-y-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Status</span>
+          <select
+            value={form.status || "draft"}
+            onChange={(e) => setForm((p) => ({ ...p, status: e.target.value as JournalFormState["status"] }))}
+            className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none bg-white"
+          >
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
         <label className="block space-y-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Excerpt</span>
           <textarea rows={2} value={form.excerpt} onChange={(e) => setForm((p) => ({ ...p, excerpt: e.target.value }))} className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none resize-y" />
@@ -1887,7 +2082,7 @@ function JournalTab({ showToast }: { showToast: (m: string, t?: "success" | "err
               </div>
               <div className="flex gap-2 shrink-0">
                 <button onClick={() => openEdit(a)} className="p-2 text-[#666662] hover:text-[#0d503f]"><Edit className="w-4 h-4" /></button>
-                <button onClick={() => del(a.slug)} className="p-2 text-[#666662] hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={() => del(a.slug)} className="p-2 text-[#666662] hover:text-[#d44c0c]"><Trash2 className="w-4 h-4" /></button>
               </div>
             </div>
           ))}
@@ -1907,11 +2102,15 @@ interface WatchFormState {
   youtubeEmbedUrl: string;
   youtubeUrl: string;
   description: string;
+  thumbnail: string;
+  sort_order: number;
+  active: boolean;
 }
 
 const BLANK_WATCH: WatchFormState = {
   title: "", episode: "", category: "Episode",
   youtubeEmbedUrl: "", youtubeUrl: "", description: "",
+  thumbnail: "", sort_order: 0, active: true,
 };
 
 function WatchTab({ showToast }: { showToast: (m: string, t?: "success" | "error") => void }) {
@@ -1939,6 +2138,9 @@ function WatchTab({ showToast }: { showToast: (m: string, t?: "success" | "error
       ...v,
       youtubeEmbedUrl: (v as unknown as { youtube_embed_url?: string }).youtube_embed_url ?? v.youtubeEmbedUrl,
       youtubeUrl: (v as unknown as { youtube_url?: string }).youtube_url ?? v.youtubeUrl,
+      thumbnail: (v as unknown as { thumbnail?: string }).thumbnail ?? v.thumbnail ?? "",
+      sort_order: (v as unknown as { sort_order?: number }).sort_order ?? v.sort_order ?? 0,
+      active: (v as unknown as { active?: boolean }).active !== false,
     });
     setEditing(true);
   };
@@ -1991,6 +2193,43 @@ function WatchTab({ showToast }: { showToast: (m: string, t?: "success" | "error
           <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Description</span>
           <textarea rows={3} value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none resize-y" />
         </label>
+        <div className="space-y-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Thumbnail</span>
+          <div className="flex gap-2 items-start">
+            <input
+              type="url"
+              value={form.thumbnail}
+              onChange={(e) => setForm((p) => ({ ...p, thumbnail: e.target.value }))}
+              placeholder="https://..."
+              className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
+            />
+            <AdminUploadButton
+              kind="image"
+              label="Upload Image"
+              onUploaded={(url) => setForm((p) => ({ ...p, thumbnail: url }))}
+            />
+          </div>
+        </div>
+        <label className="block space-y-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#757575]">Sort Order</span>
+          <input
+            type="number"
+            min={0}
+            value={form.sort_order}
+            onChange={(e) => setForm((p) => ({ ...p, sort_order: Number(e.target.value) }))}
+            className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
+          />
+          <p className="text-[11px] text-[#757575]">Lower number = shown first</p>
+        </label>
+        <label className="inline-flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.active}
+            onChange={(e) => setForm((p) => ({ ...p, active: e.target.checked }))}
+            className="w-4 h-4 accent-[#0d503f]"
+          />
+          <span className="text-sm font-medium">Active (visible on site)</span>
+        </label>
         <button onClick={save} disabled={saving} className="px-6 py-2.5 bg-[#0d503f] text-white text-sm font-semibold hover:bg-[#0a3f31] disabled:opacity-50 transition-colors">
           {saving ? "Saving..." : form.id ? "Update Video" : "Add Video"}
         </button>
@@ -2017,7 +2256,7 @@ function WatchTab({ showToast }: { showToast: (m: string, t?: "success" | "error
               </div>
               <div className="flex gap-2 shrink-0">
                 <button onClick={() => openEdit(v)} className="p-2 text-[#666662] hover:text-[#0d503f]"><Edit className="w-4 h-4" /></button>
-                <button onClick={() => del(v.id!)} className="p-2 text-[#666662] hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={() => del(v.id!)} className="p-2 text-[#666662] hover:text-[#d44c0c]"><Trash2 className="w-4 h-4" /></button>
               </div>
             </div>
           ))}
@@ -2030,6 +2269,8 @@ function WatchTab({ showToast }: { showToast: (m: string, t?: "success" | "error
 function SettingsTab({ showToast }: { showToast: (m: string, t?: "success" | "error") => void }) {
   const [settings, setSettings] = useState({ brand_email: "", social_youtube: "", social_instagram: "", social_facebook: "", social_tiktok: "" });
   const [saving, setSaving] = useState(false);
+  const [subscribers, setSubscribers] = useState<Array<{ id: string; email: string; created_at: string }>>([]);
+  const [subLoading, setSubLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/admin/ibaskin/settings")
@@ -2047,6 +2288,16 @@ function SettingsTab({ showToast }: { showToast: (m: string, t?: "success" | "er
       })
       .catch(() => {});
   }, []);
+
+  const fetchSubscribers = useCallback(async () => {
+    setSubLoading(true);
+    const res = await fetch("/api/newsletter");
+    const data = await res.json().catch(() => []);
+    setSubscribers(Array.isArray(data) ? data : []);
+    setSubLoading(false);
+  }, []);
+
+  useEffect(() => { fetchSubscribers(); }, [fetchSubscribers]);
 
   const handleSave = async () => {
     setSaving(true);
@@ -2099,6 +2350,51 @@ function SettingsTab({ showToast }: { showToast: (m: string, t?: "success" | "er
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {saving ? "Saving..." : "Save Settings"}
         </button>
+      </div>
+
+      <div className="bg-white border border-[#1d1e1c14] p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-lg font-semibold">
+            Newsletter Subscribers {!subLoading && <span className="text-[#757575] font-normal text-base">({subscribers.length})</span>}
+          </h2>
+          <button
+            type="button"
+            onClick={fetchSubscribers}
+            className="p-2 text-[#666662] hover:text-[#0d503f] border border-[#1d1e1c14] cursor-pointer"
+            title="Refresh"
+          >
+            <RefreshCw className="w-4 h-4" />
+          </button>
+        </div>
+
+        {subLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="w-5 h-5 text-[#0d503f] animate-spin" />
+          </div>
+        ) : subscribers.length === 0 ? (
+          <p className="text-sm text-[#757575] py-4 text-center">No subscribers yet.</p>
+        ) : (
+          <div className="border border-[#1d1e1c14] overflow-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-[#1d1e1c14] text-left">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#757575]">Email</th>
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#757575]">Subscribed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {subscribers.map((sub) => (
+                  <tr key={sub.id} className="border-b border-[#1d1e1c14] last:border-0 hover:bg-[#f9f9f9]">
+                    <td className="px-4 py-3 text-sm text-[#1f1e1d]">{sub.email}</td>
+                    <td className="px-4 py-3 text-xs text-[#757575]">
+                      {new Date(sub.created_at).toLocaleDateString("en-US")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -131,7 +131,7 @@ export async function GET(req: NextRequest) {
           body: JSON.stringify({
             from: FROM_EMAIL,
             to: [customerEmail],
-            subject: `Your iBaskin Order — Read Online & Download`,
+            subject: `Your iBaskin Order: Read Online and Download`,
             html: `
               <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; color: #1f1e1d; line-height: 1.5;">
                 <div style="margin-bottom: 32px;">
@@ -199,7 +199,7 @@ export async function GET(req: NextRequest) {
           body: JSON.stringify({
             from: FROM_EMAIL,
             to: [customerEmail],
-            subject: `iBaskin Foundation — Gift Receipt`,
+            subject: `iBaskin Foundation: Gift Receipt`,
             html: `
               <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; color: #1f1e1d; line-height: 1.5;">
                 <div style="margin-bottom: 32px;">

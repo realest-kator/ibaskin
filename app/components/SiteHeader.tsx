@@ -47,7 +47,7 @@ export default function SiteHeader() {
   if (pathname?.startsWith("/locker")) return null;
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#fafbfc] border-b border-[#8a8a85]/20">
+    <header className="sticky top-0 z-40 w-full bg-[#fafbfc] border-b border-[#1d1e1c14]">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 py-3 flex items-center justify-between gap-4">
         {/* Stacked Tree + Wordmark Logo matching Framer */}
         <Link href="/" className="flex flex-col items-center w-[43px] shrink-0">
