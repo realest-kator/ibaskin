@@ -1,0 +1,61 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "summary": "3 HIGH findings block approval. The design contradicts scope (claims 2 of 3 tables exist vs. requirements ask for all 3), fails to initialize required site_settings records (ibaskin and global), and has ambiguous RLS policies for service_role access.",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "HIGH",
+      "title": "Contradictory scope claim — design says two tables already exist, but requirements ask for all three",
+      "location": "Design Overview section",
+      "problem": "Design states newsletter_subscribers and site_settings are already correctly defined, contradicting the requirements which explicitly ask to add all three missing tables.",
+      "fix": "Revise Overview to clarify: 'This design verifies and documents the existing newsletter_subscribers and site_settings table definitions (which are correctly defined in the schema), and adds the missing products table required by the keepalive cron.'"
+    },
+    {
+      "id": 2,
+      "severity": "HIGH",
+      "title": "site_settings table created empty, but requires initial records to function",
+      "location": "Design SQL Section 12; Requirements Acceptance Criterion #2",
+      "problem": "No INSERT statements provided to initialize site_settings records for 'ibaskin' and 'global'. Code depends on these rows existing: keepalive cron updates id='global', settings API queries id='ibaskin'. Without them, settings won't persist and keepalive writes fail silently.",
+      "fix": "Add after products table policies: INSERT INTO public.site_settings (id, settings, updated_at) VALUES ('ibaskin', '{}'::JSONB, NOW()), ('global', '{}'::JSONB, NOW()) ON CONFLICT (id) DO NOTHING;"
+    },
+    {
+      "id": 3,
+      "severity": "HIGH",
+      "title": "products table RLS policy does not explicitly document or allow service_role access needed by cron",
+      "location": "Design SQL Section 12",
+      "problem": "Policy 'Public read products' uses USING(true) allowing all, but keepalive cron uses service_role (admin client). Policy should explicitly state intent: is public access intended, or only service_role? Current policy name is misleading if service_role is the primary consumer.",
+      "fix": "Add explicit service_role policy: DROP POLICY IF EXISTS 'Service role manage products' ON public.products; CREATE POLICY 'Service role manage products' ON public.products FOR ALL TO service_role USING (true) WITH CHECK (true); Update narrative to clarify public + service_role intent."
+    },
+    {
+      "id": 4,
+      "severity": "MEDIUM",
+      "title": "site_settings RLS policy does not explicitly allow service_role UPDATE needed by keepalive cron",
+      "location": "Schema section 11; keepalive cron line 42",
+      "problem": "site_settings policy restricts to 'authenticated' role, but keepalive cron uses service_role (admin client) to update. Policy should explicitly include service_role or document that service_role bypasses RLS.",
+      "fix": "Update policy: CREATE POLICY 'Admin and service role manage site settings' ON public.site_settings FOR ALL TO authenticated, service_role USING (true) WITH CHECK (true);"
+    },
+    {
+      "id": 5,
+      "severity": "NIT",
+      "title": "Index on products.created_at may be unnecessary for a readiness-check table",
+      "location": "Design SQL Section 12",
+      "problem": "Design includes index on created_at for a table stated to be 'usually-empty' and serving only as database readiness check. Index adds storage overhead without query benefit.",
+      "fix": "Remove the index. If future queries require sorting by created_at, add index then. Revised SQL removes CREATE INDEX statement."
+    }
+  ],
+  "verified_assumptions": [
+    "newsletter_subscribers and site_settings tables already exist and are correctly defined",
+    "ibaskin_products is a rich catalog distinct from a simple products table",
+    "Keepalive cron queries products table",
+    "Keepalive cron updates site_settings with id='global'",
+    "Settings API route queries site_settings with id='ibaskin'",
+    "Schema file uses IF NOT EXISTS and DROP POLICY IF EXISTS patterns",
+    "PostgreSQL 12+ required features (UUID, JSONB, RLS) are assumed"
+  ],
+  "unverified_wrong_assumptions": [
+    "newsletter_subscribers and site_settings are already correctly defined (true, but scope framing is misleading)",
+    "Products table will remain usually-empty (not stated in requirements; may accumulate data)",
+    "service_role key is correctly configured in environment variables (not verified in this review)",
+    "Supabase service_role bypasses RLS policies without explicit definition (relies on implicit Supabase behavior; should be explicit)"
+  ]
+}
