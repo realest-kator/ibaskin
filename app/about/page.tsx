@@ -28,9 +28,6 @@ export default function AboutPage() {
         <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0d503f]">
           Origin
         </div>
-        <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12]">
-          So, you want to know about iBaskin?
-        </h2>
 
         <div className="space-y-5 text-base sm:text-lg text-[#37393f] leading-relaxed font-editorial">
           <p>

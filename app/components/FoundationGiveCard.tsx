@@ -65,7 +65,7 @@ export default function FoundationGiveCard() {
       <div className="flex items-center justify-between gap-4 border-b border-[#1d1e1c14] pb-4">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0d503f]">
-            iBaskin Foundation · USD
+            USD
           </div>
           <h3 className="font-display text-2xl font-semibold text-[#1f1e1d] mt-1">
             Give or Partner With Us

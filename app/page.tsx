@@ -99,7 +99,7 @@ export default async function HomePage() {
       </section>
 
       {/* 2. WHAT'S NEW AT IBASKIN — immediately after hero as advertisement/discovery strip */}
-      <section className="bg-white border-b border-black/10 py-14 sm:py-16 px-4 sm:px-8 lg:px-12">
+      <section id="whats-new" className="bg-white border-b border-black/10 py-8 sm:py-10 px-4 sm:px-8 lg:px-12">
         <div className="max-w-[1160px] mx-auto">
           <div className="mb-8 sm:mb-10">
             <h2 className="font-display text-[28px] sm:text-[40px] font-semibold tracking-[-0.02em] text-[#1f1e1d] leading-tight">
@@ -279,79 +279,24 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. OUR FOUNDATION / THE LISTENING EAR (Exact Framer Centered Copy) */}
+      {/* 4. OUR FOUNDATION */}
       <section
-        id="listening-ears"
-        className="bg-white pt-16 pb-10 sm:pt-20 sm:pb-12 px-4 sm:px-8 lg:px-12"
+        id="foundation"
+        className="bg-white border-b border-black/10 py-16 sm:py-20 px-4 sm:px-8 lg:px-12"
       >
         <div className="max-w-[780px] mx-auto flex flex-col items-center text-center gap-6">
-          <div className="space-y-3">
-            <p className="font-display text-[11px] sm:text-xs uppercase tracking-[1.2px] text-[#1f1e1dd9]">
-              OUR FOUNDATION
-            </p>
-            <h2 className="font-display text-[30px] sm:text-[44px] lg:text-[48px] font-semibold tracking-[-0.02em] leading-[1.18] text-[#1f1e1d]">
-              A little room to be heard. A little more room to hope.
-            </h2>
-          </div>
-
-          <div className="max-w-[600px] space-y-3 text-[#666662] text-[15px] sm:text-[16px] leading-relaxed">
-            <p>We believe no one should have to carry everything alone.</p>
-            <p>
-              The iBaskin Foundation exists to nurture well-being, purpose, and
-              hope through initiatives that remind people they are not alone and
-              that support can make a difference.
-            </p>
-          </div>
-
-          <div className="pt-6 space-y-2">
-            <h3 className="font-display text-[26px] sm:text-[34px] font-semibold text-[#1f1e1d]">
-              The Listening Ear
-            </h3>
-            <p className="text-[#666662] text-[15px] sm:text-[16px] leading-relaxed max-w-[460px] mx-auto">
-              An initiative of the iBaskin Foundation that provides free faith
-              based counseling.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. YELLOW LISTENING EAR BANNER (Exact Framer #ffe51f Card) */}
-      <section className="bg-white pb-16 sm:pb-20 px-4 sm:px-8 lg:px-12">
-        <div className="max-w-[1200px] mx-auto bg-[#ffe51f] rounded-[8px] overflow-hidden flex flex-col lg:flex-row items-center">
-          {/* Left Portrait with Framer grayscale + hard-light + mask */}
-          <div className="w-full lg:w-[44%] relative h-[240px] sm:h-[320px] lg:h-[360px] shrink-0 overflow-hidden">
-            <img
-              src="/images/ibaskin/2GQZPA9aG7b0Ys07PD5Y0T5HoQ-64f7fb.png"
-              alt="The Listening Ear"
-              className="w-full h-full object-cover object-center grayscale-[0.73] mix-blend-hard-light"
-              style={{
-                maskImage:
-                  "linear-gradient(301deg, rgba(0, 0, 0, 0) 11.7%, rgba(0, 0, 0, 0.98) 100%)",
-                WebkitMaskImage:
-                  "linear-gradient(301deg, rgba(0, 0, 0, 0) 11.7%, rgba(0, 0, 0, 0.98) 100%)",
-              }}
-            />
-          </div>
-
-          {/* Right Copy + CTA */}
-          <div className="flex-1 p-6 sm:p-10 lg:p-12 lg:pr-16 space-y-4">
-            <h2 className="font-display text-[26px] sm:text-[34px] font-semibold text-[#1f1e1d] leading-[1.18]">
-              You Don&rsquo;t Have to Figure It All Out Alone.
-            </h2>
-            <p className="text-[#1f1e1d]/80 text-[15px] sm:text-base leading-relaxed max-w-[520px]">
-              Whether you need someone to talk to, a listening ear, thoughtful
-              insight, or encouragement along the way, we&rsquo;re here to
-              listen.
-            </p>
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <Link
-                href="/foundation#listening-ear"
-                className="inline-flex items-center justify-center px-7 py-3 rounded-[4px] bg-[#0d503f] text-white text-[14px] font-medium tracking-[0.42px] hover:bg-[#0d4c3b] transition-colors"
-              >
-                Schedule a conversation
-              </Link>
-            </div>
-          </div>
+          <p className="font-display text-[11px] sm:text-xs uppercase tracking-[1.2px] text-[#1f1e1dd9]">
+            OUR FOUNDATION
+          </p>
+          <p className="text-[#666662] text-[15px] sm:text-[16px] leading-relaxed">
+            At the heart of The Baskin Foundation is a deep belief that caring for people goes beyond meeting physical needs. Rooted in faith and a passion for mental, emotional and psychological well-being, we are committed to supporting people in need through meaningful initiatives, faith-based psychological support and community outreach. Through initiatives such as The Listening Ear, we hope to create safe spaces, offer meaningful support and remind people that their well-being matters.
+          </p>
+          <Link
+            href="/foundation"
+            className="inline-flex items-center justify-center px-8 py-3 rounded-[4px] bg-[#ffe51f] text-[#1f1e1d] text-[14px] font-medium tracking-[0.42px] leading-[20px] hover:bg-[#f5da00] transition-colors"
+          >
+            Learn More
+          </Link>
         </div>
       </section>
 

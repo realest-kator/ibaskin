@@ -135,7 +135,7 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/updates" className="hover:text-[#ffe51f] transition-colors">
+                <Link href="/#whats-new" className="hover:text-[#ffe51f] transition-colors">
                   What&apos;s New
                 </Link>
               </li>

@@ -11,7 +11,7 @@ const EXPLORE_LINKS = [
   { label: "Books", href: "/books" },
   { label: "Music", href: "/music" },
   { label: "Magazine", href: "/magazine" },
-  { label: "What's New", href: "/updates" },
+  { label: "What's New", href: "/#whats-new" },
 ];
 
 export function IBaskinTreeMark({ color = "#0d503f" }: { color?: string }) {
