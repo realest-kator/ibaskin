@@ -159,7 +159,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     format: "both",
     featured: true,
     badge: "Featured Book",
-    coverImage: "/images/ibaskin/4nRmKsFzTTWhmRNkIYrJ6VcjnBAabe5.png",
+    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076354/ibaskin_media/images/interwoven.jpg",
     description:
       "eBook. Explore how faith weaves through everyday thoughts, emotions, and intentional action.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-interwoven",
@@ -173,7 +173,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     category: "book",
     priceUsd: 12.99,
     format: "both",
-    coverImage: "/images/ibaskin/kUS5nZX4n6H9VSEroSYz1M6yx03ba0.png",
+    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076356/ibaskin_media/images/between-20-and-30.jpg",
     description:
       "Honest reflections and biblical grounding for the defining decade of transition and becoming.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-between-20-30",
@@ -187,7 +187,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     category: "book",
     priceUsd: 11.99,
     format: "both",
-    coverImage: "/images/ibaskin/M2V5RJGuhiN3Txbh4clwVYUA6baf.png",
+    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076358/ibaskin_media/images/tip-toes-to-the-top.jpg",
     description:
       "A practical and devotional guide to perseverance, humility, and steady spiritual ascent.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-tip-toes",
@@ -201,7 +201,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     category: "book",
     priceUsd: 9.99,
     format: "digital",
-    coverImage: "/images/ibaskin/U4x02ZuEyalad1wom4nxtcallnA30d0.png",
+    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076357/ibaskin_media/images/tiny-little-seeds.jpg",
     description:
       "Short, uplifting meditations on planting faith in small, daily moments.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-tiny-seeds",
@@ -215,7 +215,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     category: "book",
     priceUsd: 11.99,
     format: "digital",
-    coverImage: "/images/ibaskin/AT7UMkUonzRpkhA8Uv6cMyRzJE430d0.png",
+    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076352/ibaskin_media/images/50-truths-and-the-lies.jpg",
     description:
       "Fifty declarations of truth paired against the common lies that hold believers back.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-50-truths",
@@ -260,6 +260,14 @@ export const INITIAL_MAGAZINES: CatalogItem[] = [
 ];
 
 export const INITIAL_MUSIC: MusicRelease[] = [
+  {
+    id: "music-born-of-his-presence",
+    title: "Born of his Presence",
+    artist: "iBaskin Music",
+    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076362/ibaskin_media/images/born-of-his-presence.png",
+    streamingUrl: "/music",
+    priceUsd: 0,
+  },
   {
     id: "music-1",
     title: "Bring Me Closer",
