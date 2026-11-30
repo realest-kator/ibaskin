@@ -155,7 +155,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     title: "Interwoven",
     subtitle: "Faith woven into thought, emotion and action",
     category: "book",
-    priceUsd: 14.99,
+    priceUsd: 6.99,
     format: "both",
     featured: true,
     badge: "Featured Book",
@@ -171,7 +171,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     title: "Between 20 & 30",
     subtitle: "Navigating purpose, faith, and growth in your twenties",
     category: "book",
-    priceUsd: 12.99,
+    priceUsd: 6.99,
     format: "both",
     coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076356/ibaskin_media/images/between-20-and-30.jpg",
     description:
@@ -185,7 +185,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     title: "Tip Toes To The Top",
     subtitle: "Quiet steps of faith that lead to lasting heights",
     category: "book",
-    priceUsd: 11.99,
+    priceUsd: 5.99,
     format: "both",
     coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076358/ibaskin_media/images/tip-toes-to-the-top.jpg",
     description:
@@ -199,7 +199,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     title: "Tiny Little Seeds",
     subtitle: "Small beginnings, enduring harvest",
     category: "book",
-    priceUsd: 9.99,
+    priceUsd: 5.99,
     format: "digital",
     coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076357/ibaskin_media/images/tiny-little-seeds.jpg",
     description:
@@ -213,7 +213,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     title: "50 Truths and the Lies",
     subtitle: "Replacing quiet doubts with God's Word",
     category: "book",
-    priceUsd: 11.99,
+    priceUsd: 6.99,
     format: "digital",
     coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076352/ibaskin_media/images/50-truths-and-the-lies.jpg",
     description:
