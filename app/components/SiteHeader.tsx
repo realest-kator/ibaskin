@@ -54,7 +54,7 @@ export default function SiteHeader() {
           <img
             src="/logo.png"
             alt="iBaskin Media"
-            className="w-[72px] h-[72px] object-contain"
+            className="w-[43px] h-[54px] object-contain"
           />
         </Link>
 
