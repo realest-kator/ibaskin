@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const nextCursor = searchParams.get("next_cursor") || undefined;
-    const resourceType = (searchParams.get("resource_type") as "image" | "video") || "image";
+    const resourceType = (searchParams.get("resource_type") as "image" | "video" | "raw") || "image";
 
     const data = await listCloudinaryMedia({
       max_results: 50,
@@ -53,7 +53,7 @@ export async function DELETE(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     let publicId = searchParams.get("public_id");
-    let resourceType: "image" | "video" = (searchParams.get("resource_type") as "image" | "video") || "image";
+    let resourceType: "image" | "video" | "raw" = (searchParams.get("resource_type") as "image" | "video" | "raw") || "image";
 
     if (!publicId) {
       const body = await req.json().catch(() => ({}));

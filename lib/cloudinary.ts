@@ -77,7 +77,7 @@ export async function uploadImageToCloudinary(fileBase64: string, folder = 'cfra
 export async function listCloudinaryMedia(options?: {
   max_results?: number;
   next_cursor?: string;
-  resource_type?: 'image' | 'video';
+  resource_type?: 'image' | 'video' | 'raw';
 }) {
   const instance = getCloudinary();
   if (!process.env.CLOUDINARY_API_SECRET) {
@@ -122,7 +122,7 @@ export async function listCloudinaryMedia(options?: {
  */
 export async function deleteCloudinaryMedia(
   public_id: string,
-  resource_type: 'image' | 'video' = 'image'
+  resource_type: 'image' | 'video' | 'raw' = 'image'
 ) {
   const instance = getCloudinary();
   if (!process.env.CLOUDINARY_API_SECRET) {

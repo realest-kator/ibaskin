@@ -116,6 +116,7 @@ type Tab =
   | "donations"
   | "submissions"
   | "whats-new"
+  | "media"
   | "settings";
 
 interface Product {
@@ -438,6 +439,11 @@ export default function IBaskinAdmin() {
       icon: <Sparkles className="w-4 h-4" />,
     },
     {
+      id: "media",
+      label: "Media",
+      icon: <BookMarked className="w-4 h-4" />,
+    },
+    {
       id: "settings",
       label: "Settings",
       icon: <Settings className="w-4 h-4" />,
@@ -541,6 +547,7 @@ export default function IBaskinAdmin() {
             <SubmissionsTab showToast={showToast} />
           )}
           {activeTab === "whats-new" && <WhatsNewTab showToast={showToast} />}
+          {activeTab === "media" && <MediaTab showToast={showToast} />}
           {activeTab === "settings" && <SettingsTab showToast={showToast} />}
         </div>
       </div>
@@ -2260,6 +2267,297 @@ function WatchTab({ showToast }: { showToast: (m: string, t?: "success" | "error
               </div>
             </div>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Media Tab ─────────────────────────────────────────────────────────────────
+
+interface CloudinaryResource {
+  public_id: string;
+  secure_url: string;
+  format: string;
+  bytes: number;
+  resource_type: string;
+  width?: number;
+  height?: number;
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function MediaTab({
+  showToast,
+}: {
+  showToast: (m: string, t?: "success" | "error") => void;
+}) {
+  const [resourceType, setResourceType] = useState<"image" | "raw">("image");
+  const [items, setItems] = useState<CloudinaryResource[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const fetchMedia = useCallback(
+    async (cursor?: string) => {
+      if (!cursor) {
+        setLoading(true);
+        setItems([]);
+        setNextCursor(null);
+      } else {
+        setLoadingMore(true);
+      }
+      try {
+        const params = new URLSearchParams({ resource_type: resourceType });
+        if (cursor) params.set("next_cursor", cursor);
+        const res = await fetch(`/api/admin/cloudinary/resources?${params.toString()}`);
+        const data = await res.json();
+        const newItems: CloudinaryResource[] = (data.resources || []).map((r: Record<string, unknown>) => ({
+          public_id: r.public_id as string,
+          secure_url: (r.url as string) || (r.secure_url as string) || "",
+          format: r.format as string,
+          bytes: r.bytes as number,
+          resource_type: r.resource_type as string,
+          width: r.width as number | undefined,
+          height: r.height as number | undefined,
+        }));
+        if (cursor) {
+          setItems((prev) => [...prev, ...newItems]);
+        } else {
+          setItems(newItems);
+        }
+        setNextCursor(data.next_cursor || null);
+      } catch {
+        showToast("Failed to load media", "error");
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [resourceType, showToast]
+  );
+
+  useEffect(() => {
+    setSelected(new Set());
+    setConfirmDelete(false);
+    fetchMedia();
+  }, [fetchMedia]);
+
+  const toggleSelect = (publicId: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(publicId)) next.delete(publicId);
+      else next.add(publicId);
+      return next;
+    });
+  };
+
+  const handleCopyUrls = () => {
+    const urls = items
+      .filter((item) => selected.has(item.public_id))
+      .map((item) => item.secure_url)
+      .join("\n");
+    navigator.clipboard.writeText(urls).then(() => showToast("URLs copied"));
+  };
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    let count = 0;
+    for (const publicId of selected) {
+      try {
+        await fetch("/api/admin/cloudinary/resources", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ public_id: publicId, resource_type: resourceType }),
+        });
+        count++;
+      } catch {
+        // continue
+      }
+    }
+    setDeleting(false);
+    setConfirmDelete(false);
+    setSelected(new Set());
+    showToast(`Deleted ${count} file${count !== 1 ? "s" : ""}`);
+    fetchMedia();
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Toolbar row */}
+      <div className="flex flex-wrap items-center gap-3">
+        {/* Filter buttons */}
+        <div className="flex items-center gap-2">
+          {(["image", "raw"] as const).map((rt) => (
+            <button
+              key={rt}
+              type="button"
+              onClick={() => setResourceType(rt)}
+              className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${
+                resourceType === rt
+                  ? "bg-[#1f1e1d] text-white border-[#1f1e1d]"
+                  : "bg-white text-[#666662] border-[#1d1e1c14] hover:border-[#0d503f]"
+              }`}
+            >
+              {rt === "image" ? "Images" : "Files"}
+            </button>
+          ))}
+        </div>
+
+        {/* Selection actions */}
+        {selected.size > 0 && (
+          <div className="flex items-center gap-2 flex-1">
+            <span className="text-sm text-[#666662]">{selected.size} selected</span>
+            <button
+              type="button"
+              onClick={handleCopyUrls}
+              className="px-4 py-2 border border-[#1d1e1c14] text-sm font-medium hover:border-[#0d503f] transition-colors cursor-pointer bg-white"
+            >
+              Copy URLs
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="px-4 py-2 border border-[#d44c0c] text-[#d44c0c] text-sm font-medium hover:bg-[#d44c0c] hover:text-white transition-colors cursor-pointer"
+            >
+              Delete
+            </button>
+          </div>
+        )}
+
+        {/* Upload buttons */}
+        <div className="flex items-center gap-2 ml-auto">
+          <AdminUploadButton
+            kind="image"
+            label="Upload Image"
+            onUploaded={() => fetchMedia()}
+          />
+          <AdminUploadButton
+            kind="ebook"
+            label="Upload File"
+            onUploaded={() => fetchMedia()}
+          />
+        </div>
+      </div>
+
+      {/* Confirm delete strip */}
+      {confirmDelete && (
+        <div className="flex items-center gap-3 px-4 py-3 bg-white border border-[#d44c0c] text-sm">
+          <span className="text-[#1f1e1d] font-medium">
+            Delete {selected.size} file{selected.size !== 1 ? "s" : ""}?
+          </span>
+          <button
+            type="button"
+            onClick={handleDelete}
+            disabled={deleting}
+            className="px-4 py-1.5 bg-[#d44c0c] text-white text-sm font-medium hover:bg-[#b83d0a] disabled:opacity-50 cursor-pointer"
+          >
+            {deleting ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Deleting...
+              </span>
+            ) : (
+              "Confirm"
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(false)}
+            disabled={deleting}
+            className="px-4 py-1.5 border border-[#1d1e1c14] text-sm font-medium hover:border-[#0d503f] disabled:opacity-50 cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
+      {/* Grid */}
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-6 h-6 text-[#0d503f] animate-spin" />
+        </div>
+      ) : items.length === 0 ? (
+        <div className="text-center py-16 text-sm text-[#757575]">No media found.</div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+          {items.map((item) => {
+            const isSelected = selected.has(item.public_id);
+            const filename = item.public_id.split("/").pop() || item.public_id;
+            return (
+              <div
+                key={item.public_id}
+                onClick={() => toggleSelect(item.public_id)}
+                className={`relative bg-white border border-[#1d1e1c14] overflow-hidden cursor-pointer select-none transition-all ${
+                  isSelected ? "ring-2 ring-[#0d503f]" : ""
+                }`}
+              >
+                {/* Checkbox */}
+                <div className="absolute top-2 left-2 z-10">
+                  <input
+                    type="checkbox"
+                    readOnly
+                    checked={isSelected}
+                    className="w-3.5 h-3.5 accent-[#0d503f] cursor-pointer"
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={() => toggleSelect(item.public_id)}
+                  />
+                </div>
+
+                {/* Thumbnail */}
+                <div className="aspect-square">
+                  {item.resource_type === "image" ? (
+                    <img
+                      src={item.secure_url}
+                      alt={item.public_id}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-[#f9f9f9] border-b border-[#1d1e1c14] flex items-center justify-center">
+                      <span className="text-sm font-semibold text-[#666662] uppercase">
+                        {item.format || "file"}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Info */}
+                <div className="px-2 py-1.5">
+                  <p className="text-xs text-[#666662] truncate" title={filename}>
+                    {filename}
+                  </p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className="text-[11px] text-[#757575]">
+                      {formatBytes(item.bytes)}
+                    </span>
+                    <span className="inline-block px-1.5 py-0.5 text-[10px] font-semibold uppercase bg-[#f9f9f9] border border-[#1d1e1c14] text-[#757575]">
+                      {item.format}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Load more */}
+      {nextCursor && !loading && (
+        <div className="flex justify-center pt-2">
+          <button
+            type="button"
+            onClick={() => fetchMedia(nextCursor)}
+            disabled={loadingMore}
+            className="inline-flex items-center gap-2 px-4 py-2 border border-[#1d1e1c14] text-sm font-medium hover:border-[#0d503f] transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {loadingMore && <Loader2 className="w-4 h-4 animate-spin" />}
+            {loadingMore ? "Loading..." : "Load More"}
+          </button>
         </div>
       )}
     </div>
