@@ -48,21 +48,25 @@ export async function POST(req: NextRequest) {
       await resend.emails.send({
         from,
         to: email,
-        subject: `Your ${brand.name} Library Code: ${code}`,
+        subject: `Your ${brand.name} Access Code: ${code}`,
         html: `
-          <div style="font-family: Georgia, serif; max-width: 520px; margin: 0 auto; padding: 32px; color: #1f1e1d;">
-            <p style="font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #0d503f; margin-bottom: 12px;">
-              ${brand.name}
-            </p>
-            <h1 style="font-size: 24px; margin: 0 0 16px;">Your library access code</h1>
-            <p style="font-size: 15px; line-height: 1.6; color: #666662;">
-              Enter this 6-digit code to view and restore your purchased books and magazines:
-            </p>
-            <div style="margin: 24px 0; padding: 18px; background: #f9f9f9; border: 1px solid #e5e3dc; text-align: center; font-family: monospace; font-size: 32px; letter-spacing: 8px; font-weight: bold; color: #0d503f;">
-              ${code}
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 520px; margin: 0 auto; padding: 32px 24px; color: #1f1e1d; line-height: 1.5;">
+            <div style="margin-bottom: 32px;">
+              <p style="font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #0d503f; margin: 0; font-weight: 600;">
+                iBaskin Media
+              </p>
             </div>
-            <p style="font-size: 13px; color: #757575;">
-              This code expires in 10 minutes. If you did not request it, you can ignore this email.
+            <h1 style="font-size: 20px; margin: 0 0 16px; font-weight: 600;">Your access code is ready</h1>
+            <p style="font-size: 15px; color: #666662; margin: 0 0 20px;">
+              Use this 6-digit code to access your library. Enter it on the site and you're in.
+            </p>
+            <div style="margin: 28px 0; padding: 20px; background: #f9f9f9; border: 1px solid #e5e3dc; text-align: center;">
+              <div style="font-family: 'Courier New', monospace; font-size: 36px; font-weight: bold; color: #0d503f; letter-spacing: 6px;">
+                ${code}
+              </div>
+            </div>
+            <p style="font-size: 13px; color: #757575; margin: 20px 0 0;">
+              This code works for 10 minutes. If you didn't request this, just delete the email.
             </p>
           </div>
         `,

@@ -133,18 +133,24 @@ export async function GET(req: NextRequest) {
             to: [customerEmail],
             subject: `Your iBaskin Order — Read Online & Download`,
             html: `
-              <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1f1e1d;">
-                <h2 style="font-size: 24px; margin-bottom: 8px;">Thank you for your order.</h2>
-                <p style="color: #666662; margin-bottom: 20px;">
-                  Payment of <strong>$${paidAmountUsd.toFixed(2)} USD</strong> confirmed via Paystack.
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; color: #1f1e1d; line-height: 1.5;">
+                <div style="margin-bottom: 32px;">
+                  <p style="font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #0d503f; margin: 0; font-weight: 600;">
+                    iBaskin Media
+                  </p>
+                </div>
+                <h1 style="font-size: 20px; margin: 0 0 20px; font-weight: 600;">Your order is ready</h1>
+                <p style="font-size: 15px; color: #666662; margin: 0 0 24px;">
+                  Payment of $${paidAmountUsd.toFixed(2)} USD confirmed. Your purchase is ready to access.
                 </p>
-                <p style="margin-bottom: 8px;">Click the link below to access your purchase — read online (Heyzine) or download:</p>
-                <a href="${accessUrl}" style="display: inline-block; padding: 12px 24px; background: #0d503f; color: white; text-decoration: none; font-family: sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 20px;">
-                  Open My Library →
+                <a href="${accessUrl}" style="display: inline-block; padding: 14px 28px; background: #0d503f; color: white; text-decoration: none; font-family: inherit; font-size: 14px; font-weight: 600; border-radius: 4px; margin-bottom: 24px;">
+                  Access Your Library
                 </a>
-                <p style="font-size: 12px; color: #757575;">
-                  Save this email — your personal access link is <a href="${accessUrl}">${accessUrl}</a>.
-                  No account needed to return anytime.
+                <p style="font-size: 13px; color: #757575; margin: 0;">
+                  Bookmark this link to return anytime: <span style="word-break: break-all;">${accessUrl}</span>
+                </p>
+                <p style="font-size: 13px; color: #757575; margin: 12px 0 0;">
+                  No account needed. Keep this email for your records.
                 </p>
               </div>
             `,
@@ -195,15 +201,22 @@ export async function GET(req: NextRequest) {
             to: [customerEmail],
             subject: `iBaskin Foundation — Gift Receipt`,
             html: `
-              <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1f1e1d;">
-                <h2 style="font-size: 24px; margin-bottom: 8px;">Thank you for your gift.</h2>
-                <p style="color: #666662;">
-                  Your ${donation.giving_type === "partner" ? "partnership gift" : "one-time gift"} of
-                  <strong>$${paidAmountUsd.toFixed(2)} USD</strong> has been received by the iBaskin Foundation.
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; color: #1f1e1d; line-height: 1.5;">
+                <div style="margin-bottom: 32px;">
+                  <p style="font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #0d503f; margin: 0; font-weight: 600;">
+                    iBaskin Foundation
+                  </p>
+                </div>
+                <h1 style="font-size: 20px; margin: 0 0 20px; font-weight: 600;">Thank you for your gift</h1>
+                <p style="font-size: 15px; color: #666662; margin: 0 0 16px;">
+                  Your ${donation.giving_type === "partner" ? "partnership gift" : "gift"} of $${paidAmountUsd.toFixed(2)} USD has been received. Here's what it supports:
                 </p>
-                <p style="margin-top: 16px; font-size: 14px; color: #666662;">
-                  Your generosity supports The Listening Ear (free faith-based counseling) and ongoing outreach.
-                  Thank you for partnering with us.
+                <ul style="font-size: 14px; color: #666662; margin: 16px 0; padding-left: 20px;">
+                  <li style="margin-bottom: 8px;">The Listening Ear: free faith-based counseling for anyone who needs it</li>
+                  <li>Ongoing outreach and content creation that matters</li>
+                </ul>
+                <p style="font-size: 14px; color: #666662; margin: 20px 0 0;">
+                  Your contribution makes a real difference. Thank you for partnering with us.
                 </p>
               </div>
             `,
