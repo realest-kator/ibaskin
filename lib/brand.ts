@@ -30,7 +30,7 @@ export const brand = {
   tagline: "Faith · Worship · Books",
   headline: "Creative Storytelling that inspire, uplift & transform",
   description:
-    "A faith-based media hub creating inspiring and uplifting content through books, music, worship, and visual storytelling.",
+    "A faith-based media house creating inspiring and uplifting content through books, music, worship, and visual storytelling.",
   email: process.env.NEXT_PUBLIC_BRAND_EMAIL || "iBaskinmedia@gmail.com",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://ibaskin.media",
   appUrl: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
@@ -49,7 +49,7 @@ export const brand = {
 export const seo = {
   keywords: [
     "iBaskin Media",
-    "Faith-based media hub",
+    "Faith-based media house",
     "Christian books",
     "Hey Woman Magazine",
     "iBaskin Music",

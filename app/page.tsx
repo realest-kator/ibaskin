@@ -65,7 +65,7 @@ export default async function HomePage() {
           </div>
 
           <p className="text-[#666662] text-[15px] sm:text-[18px] leading-relaxed max-w-[600px]">
-            A faith-based media hub creating inspiring and uplifting content
+            A faith-based media house creating inspiring and uplifting content
             through books, music, worship, and visual storytelling.
           </p>
 
