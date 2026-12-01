@@ -63,14 +63,12 @@ export default function SiteFooter() {
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-8 sm:gap-10">
           {/* Brand + Social Icon Tiles */}
           <div className="col-span-2 md:col-span-2 space-y-6">
-            <Link href="/" className="flex flex-col items-center w-[43px]">
-              <IBaskinTreeMark color="#ffffff" />
-              <span className="font-sans text-[9.58px] font-bold leading-tight text-white text-center">
-                iBaskin
-              </span>
-              <span className="font-sans text-[5.85px] font-normal tracking-wider leading-tight text-white text-center">
-                MEDIA
-              </span>
+            <Link href="/" className="shrink-0">
+              <img
+                src="/logo2.svg"
+                alt="iBaskin Media"
+                className="h-[54px] w-auto object-contain brightness-0 invert"
+              />
             </Link>
 
             <div className="flex items-center gap-3 pt-1">

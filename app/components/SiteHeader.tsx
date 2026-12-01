@@ -52,9 +52,9 @@ export default function SiteHeader() {
         {/* Logo */}
         <Link href="/" className="shrink-0 flex items-center h-full">
           <img
-            src="/logo4.png"
+            src="/logo2.svg"
             alt="iBaskin Media"
-            className="h-[62px] w-auto object-contain"
+            className="h-[54px] w-auto object-contain"
           />
         </Link>
 
