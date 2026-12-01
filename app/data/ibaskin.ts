@@ -163,7 +163,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     description:
       "eBook. Explore how faith weaves through everyday thoughts, emotions, and intentional action.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-interwoven",
-    downloadUrl: "https://res.cloudinary.com/xsmuyjy5/raw/upload/v1796149250/ibaskin_media/ebooks/interwoven-ebook.epub",
+    downloadFileUrl: "https://res.cloudinary.com/xsmuyjy5/raw/upload/v1796149250/ibaskin_media/ebooks/interwoven-ebook.epub",
     active: true,
   },
   {
@@ -192,7 +192,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     description:
       "A practical and devotional guide to perseverance, humility, and steady spiritual ascent.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-tip-toes",
-    downloadUrl: "https://res.cloudinary.com/xsmuyjy5/raw/upload/v1796149253/ibaskin_media/ebooks/tip-toes-to-the-top-ebook.epub",
+    downloadFileUrl: "https://res.cloudinary.com/xsmuyjy5/raw/upload/v1796149253/ibaskin_media/ebooks/tip-toes-to-the-top-ebook.epub",
     active: true,
   },
   {
