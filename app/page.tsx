@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { BookOpen, Music, Play } from "lucide-react";
+import { BookOpen, Music, Video } from "lucide-react";
 import {
   HERO_VISUAL_CARDS,
   INITIAL_WHATS_NEW,
@@ -250,9 +250,10 @@ export default async function HomePage() {
               className="relative h-[340px] sm:h-[380px] lg:h-[420px] rounded-[8px] overflow-hidden group block bg-[#1f1e1d]"
             >
               <img
-                src="/images/ibaskin/oTg70sAEyiztPYpPluQNg5MGj4.jpeg"
+                src="/watchcard.avif"
                 alt="The Image — Watch"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                style={{ transformOrigin: "64% 25%" }}
+                className="w-full h-full object-cover object-center scale-[2.15] group-hover:scale-[2.22] transition-transform duration-500"
               />
               <div
                 className="absolute inset-0"
@@ -262,7 +263,7 @@ export default async function HomePage() {
                 }}
               />
               <div className="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/85 flex items-center justify-center text-[#1f1e1d]/75">
-                <Play className="w-4 h-4" />
+                <Video className="w-4 h-4" />
               </div>
               <div className="absolute bottom-0 left-0 right-0 p-6 text-white space-y-2.5">
                 <h3 className="font-display text-[26px] sm:text-[28px] font-semibold leading-tight">

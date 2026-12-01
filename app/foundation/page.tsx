@@ -3,11 +3,9 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import FoundationGiveCard from "../components/FoundationGiveCard";
-import CounselingRequestForm from "../components/CounselingRequestForm";
 import NewsletterBlock from "../components/NewsletterBlock";
 
 export default function FoundationPage() {
-  const [showCounselingForm, setShowCounselingForm] = useState(false);
   const [showGiveForm, setShowGiveForm] = useState(false);
 
   return (
@@ -45,42 +43,14 @@ export default function FoundationPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowCounselingForm(true)}
-            className="inline-flex items-center justify-center px-8 py-3 rounded-[4px] bg-[#0d503f] text-white text-[14px] font-medium tracking-[0.42px] hover:bg-[#0d4c3b] transition-colors cursor-pointer"
+          <a
+            href="https://cal.com/ibaskin-media-listening-ear"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center px-8 py-3 rounded-[4px] bg-[#0d503f] text-white text-[14px] font-medium tracking-[0.42px] hover:bg-[#0d4c3b] transition-colors"
           >
             Schedule a Counselling Session
-          </button>
-
-          {showCounselingForm && (
-            <div
-              className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto"
-              onClick={() => setShowCounselingForm(false)}
-            >
-              <div
-                className="bg-white border border-[#1d1e1c14] p-7 space-y-4 max-w-xl w-full relative rounded-[6px] shadow-xl my-8"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  onClick={() => setShowCounselingForm(false)}
-                  aria-label="Close"
-                  className="absolute top-4 right-4 p-1.5 text-[#666662] hover:text-[#1f1e1d] cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-                <div className="text-sm font-semibold text-[#1f1e1d] pr-8">
-                  Request a Conversation
-                </div>
-                <p className="text-xs text-[#666662]">
-                  Share a little about what&apos;s on your heart and we&apos;ll get back
-                  to you to schedule a time.
-                </p>
-                <CounselingRequestForm />
-              </div>
-            </div>
-          )}
+          </a>
         </div>
       </section>
 
