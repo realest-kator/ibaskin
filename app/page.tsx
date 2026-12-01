@@ -174,7 +174,7 @@ export default async function HomePage() {
               className="relative h-[340px] sm:h-[380px] lg:h-[420px] rounded-[8px] overflow-hidden group block bg-[#1f1e1d]"
             >
               <img
-                src="/images/ibaskin/7FROy3rYt6gVSA5c0GF3jyTK3WQ-b7b776.png"
+                src="/images/ibaskin/7FROy3rYt6gVSA5c0GF3jyTK3WQed7b.png"
                 alt="The Voice — Listen"
                 className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
               />

@@ -11,9 +11,9 @@ export const metadata = {
 
 export default async function MusicPage() {
   const releases = await getMusicReleases();
-  const spotifyUrl = "https://open.spotify.com/artist/ibaskin";
-  const appleMusicUrl = "https://music.apple.com/artist/ibaskin";
-  const youtubeUrl = brand.social.youtube || "https://www.youtube.com/@iBaskinMedia";
+  const spotifyUrl = "https://open.spotify.com/search/iBaskin%20Music";
+  const appleMusicUrl = "https://music.apple.com/us/search?term=iBaskin%20Music";
+  const youtubeMusicUrl = "https://music.youtube.com/search?q=iBaskin+Music";
 
   return (
     <div className="bg-[#f9f9f9] text-[#1f1e1d] overflow-x-hidden">
@@ -43,7 +43,7 @@ export default async function MusicPage() {
                 </div>
                 {/* Orange circular play button */}
                 <a
-                  href={track.streamingUrl || youtubeUrl}
+                  href={track.streamingUrl || youtubeMusicUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Play ${track.title}`}
@@ -104,12 +104,12 @@ export default async function MusicPage() {
             </svg>
           </a>
 
-          {/* YouTube */}
+          {/* YouTube Music */}
           <a
-            href={youtubeUrl}
+            href={youtubeMusicUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="YouTube"
+            aria-label="YouTube Music"
             className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center hover:scale-105 transition-transform"
           >
             <svg viewBox="0 0 50 50" className="w-12 h-12" xmlns="http://www.w3.org/2000/svg">

@@ -155,7 +155,7 @@ VALUES
     'music-born-of-his-presence',
     'born-of-his-presence',
     'Born of his Presence',
-    'Latest album from iBaskin Music',
+    'iBaskin Music · Full Album',
     'music',
     'digital',
     0,
@@ -185,7 +185,7 @@ ON CONFLICT (slug) DO UPDATE SET
   updated_at = NOW();
 
 -- 2. WHAT'S NEW AT IBASKIN (Max 2 published items shown on homepage)
-DELETE FROM public.ibaskin_whats_new WHERE title IN ('iBaskin Music', 'Magazine', 'Hey Woman');
+DELETE FROM public.ibaskin_whats_new WHERE title IN ('iBaskin Music', 'Magazine', 'Hey Woman', 'Interwoven');
 INSERT INTO public.ibaskin_whats_new
   (title, tag, summary, date, image, cta_label, cta_href, pinned, status)
 VALUES
@@ -201,13 +201,13 @@ VALUES
     'published'
   ),
   (
-    'Magazine',
-    'Magazine',
-    'Issue 02',
+    'Interwoven',
+    'Featured Book',
+    'Faith woven into thought, emotion and action',
     '2026-11-20',
-    '/images/ibaskin/yB1E8nXuUFad7OMjCqHyivBDs829f.png',
-    'Read Issue 02',
-    '/magazine',
+    'https://res.cloudinary.com/lneyhhed/image/upload/v1796154215/ibaskin_media/images/interwoven.jpg',
+    'Explore Book',
+    '/books',
     false,
     'published'
   );
