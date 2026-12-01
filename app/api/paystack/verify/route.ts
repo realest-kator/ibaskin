@@ -13,6 +13,7 @@ import crypto from "crypto";
 // ─────────────────────────────────────────────────────────────────────────────
 
 const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY || "";
+const PAYSTACK_USD_TO_NGN_RATE = Number(process.env.PAYSTACK_USD_TO_NGN_RATE || "1600");
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
@@ -66,8 +67,14 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const paidAmountCents: number = psData.data.amount; // cents
-    const paidAmountUsd = paidAmountCents / 100;
+    const paidSubunit: number = Number(psData.data.amount || 0);
+    const paidCurrency: string = (psData.data.currency || "USD").toUpperCase();
+    const metaSubunit: number = Number(psData.data.metadata?.expected_charge_subunit || 0);
+    const paidAmountUsd =
+      Number(psData.data.metadata?.usd_amount) ||
+      (paidCurrency === "NGN"
+        ? paidSubunit / 100 / (PAYSTACK_USD_TO_NGN_RATE > 0 ? PAYSTACK_USD_TO_NGN_RATE : 1600)
+        : paidSubunit / 100);
     const customerEmail: string = psData.data.customer?.email || "";
 
     const supabase = createSupabase();
@@ -95,8 +102,16 @@ export async function GET(req: NextRequest) {
         });
       }
 
-      // Validate amount matches (tolerance: 1 cent for floating point)
-      if (Math.abs(paidAmountUsd - Number(order.amount_usd)) > 0.01) {
+      // Validate amount matches (supports both USD and NGN converted orders)
+      const rate = PAYSTACK_USD_TO_NGN_RATE > 0 ? PAYSTACK_USD_TO_NGN_RATE : 1600;
+      const expectedSubunit =
+        metaSubunit > 0
+          ? metaSubunit
+          : paidCurrency === "NGN"
+          ? Math.round(Number(order.amount_usd) * rate * 100)
+          : Math.round(Number(order.amount_usd) * 100);
+
+      if (Math.abs(paidSubunit - expectedSubunit) > 100) {
         return NextResponse.json(
           { error: "Payment amount mismatch. Please contact support." },
           { status: 402 }

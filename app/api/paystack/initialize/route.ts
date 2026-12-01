@@ -14,6 +14,8 @@ import { INITIAL_BOOKS, INITIAL_MAGAZINES } from "@/app/data/ibaskin";
 // ─────────────────────────────────────────────────────────────────────────────
 
 const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY || "";
+const PAYSTACK_CURRENCY = (process.env.PAYSTACK_CURRENCY || "NGN").toUpperCase() === "USD" ? "USD" : "NGN";
+const PAYSTACK_USD_TO_NGN_RATE = Number(process.env.PAYSTACK_USD_TO_NGN_RATE || "1600");
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
@@ -33,8 +35,12 @@ function generateReference(): string {
   return `ib_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
 }
 
-function usdCents(usd: number): number {
-  return Math.round(usd * 100);
+function paystackSubunits(usd: number): number {
+  if (PAYSTACK_CURRENCY === "USD") {
+    return Math.round(usd * 100);
+  }
+  const rate = Number.isFinite(PAYSTACK_USD_TO_NGN_RATE) && PAYSTACK_USD_TO_NGN_RATE > 0 ? PAYSTACK_USD_TO_NGN_RATE : 1600;
+  return Math.round(usd * rate * 100);
 }
 
 export async function POST(req: NextRequest) {
@@ -205,6 +211,7 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Call Paystack initialize API ──────────────────────────────────────────
+    const chargeAmountSubunits = paystackSubunits(amountUsd);
     const paystackRes = await fetch(
       "https://api.paystack.co/transaction/initialize",
       {
@@ -215,8 +222,8 @@ export async function POST(req: NextRequest) {
         },
         body: JSON.stringify({
           email: customerEmail.trim(),
-          amount: usdCents(amountUsd),
-          currency: "USD",
+          amount: chargeAmountSubunits,
+          currency: PAYSTACK_CURRENCY,
           reference,
           callback_url: `${origin}/checkout/verify?reference=${reference}&orderType=${orderType}`,
           metadata: {
@@ -227,6 +234,9 @@ export async function POST(req: NextRequest) {
                 value: customerName.trim(),
               },
             ],
+            expected_charge_currency: PAYSTACK_CURRENCY,
+            expected_charge_subunit: chargeAmountSubunits,
+            usd_amount: amountUsd,
             ...metadata,
           },
         }),
