@@ -30,21 +30,21 @@ VALUES
     'Featured Book'
   ),
 
-  -- Book 2: Between 20 & 30
+  -- Book 2: Tiny Little Seeds
   (
-    'book-between-20-30',
-    'between-20-and-30',
-    'Between 20 & 30',
-    'Navigating purpose, faith, and growth in your twenties',
+    'book-tiny-little-seeds',
+    'tiny-little-seeds',
+    'Tiny Little Seeds',
+    'Small beginnings, enduring harvest',
     'book',
     'digital',
-    6.99,
+    5.99,
     true,
     false,
-    'https://res.cloudinary.com/lneyhhed/image/upload/v1796154216/ibaskin_media/images/between-20-and-30.jpg',
-    'Honest reflections and biblical grounding for the defining decade of transition and becoming.',
+    'https://res.cloudinary.com/lneyhhed/image/upload/v1796154218/ibaskin_media/images/tiny-little-seeds.jpg',
+    'Short, uplifting meditations on planting faith in small, daily moments.',
     NULL,
-    'https://heyzine.com/flip-book/example-between-20-and-30',
+    'https://heyzine.com/flip-book/example-tiny-seeds',
     NULL,
     NULL,
     NULL
@@ -70,27 +70,7 @@ VALUES
     NULL
   ),
 
-  -- Book 4: Tiny Little Seeds
-  (
-    'book-tiny-little-seeds',
-    'tiny-little-seeds',
-    'Tiny Little Seeds',
-    'Small beginnings, enduring harvest',
-    'book',
-    'digital',
-    5.99,
-    true,
-    false,
-    'https://res.cloudinary.com/lneyhhed/image/upload/v1796154218/ibaskin_media/images/tiny-little-seeds.jpg',
-    'Short, uplifting meditations on planting faith in small, daily moments.',
-    NULL,
-    'https://heyzine.com/flip-book/example-tiny-seeds',
-    NULL,
-    NULL,
-    NULL
-  ),
-
-  -- Book 5: 50 Truths and the Lies
+  -- Book 4: 50 Truths and the Lies
   (
     'book-50-truths',
     '50-truths-and-the-lies',
@@ -105,6 +85,26 @@ VALUES
     'Fifty declarations of truth paired against the common lies that hold believers back.',
     NULL,
     'https://heyzine.com/flip-book/example-50-truths',
+    NULL,
+    NULL,
+    NULL
+  ),
+
+  -- Book 5: Between 20 & 30 (Last)
+  (
+    'book-between-20-30',
+    'between-20-and-30',
+    'Between 20 & 30',
+    'Navigating purpose, faith, and growth in your twenties',
+    'book',
+    'digital',
+    6.99,
+    true,
+    false,
+    'https://res.cloudinary.com/lneyhhed/image/upload/v1796154216/ibaskin_media/images/between-20-and-30.jpg',
+    'Honest reflections and biblical grounding for the defining decade of transition and becoming.',
+    NULL,
+    'https://heyzine.com/flip-book/example-between-20-30',
     NULL,
     NULL,
     NULL

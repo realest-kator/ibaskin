@@ -167,17 +167,17 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     active: true,
   },
   {
-    id: "book-between-20-30",
-    slug: "between-20-and-30",
-    title: "Between 20 & 30",
-    subtitle: "Navigating purpose, faith, and growth in your twenties",
+    id: "book-tiny-little-seeds",
+    slug: "tiny-little-seeds",
+    title: "Tiny Little Seeds",
+    subtitle: "Small beginnings, enduring harvest",
     category: "book",
-    priceUsd: 6.99,
-    format: "both",
-    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154216/ibaskin_media/images/between-20-and-30.jpg",
+    priceUsd: 5.99,
+    format: "digital",
+    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154218/ibaskin_media/images/tiny-little-seeds.jpg",
     description:
-      "Honest reflections and biblical grounding for the defining decade of transition and becoming.",
-    heyzineEmbedUrl: "https://heyzine.com/flip-book/example-between-20-30",
+      "Short, uplifting meditations on planting faith in small, daily moments.",
+    heyzineEmbedUrl: "https://heyzine.com/flip-book/example-tiny-seeds",
     active: true,
   },
   {
@@ -196,20 +196,6 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     active: true,
   },
   {
-    id: "book-tiny-little-seeds",
-    slug: "tiny-little-seeds",
-    title: "Tiny Little Seeds",
-    subtitle: "Small beginnings, enduring harvest",
-    category: "book",
-    priceUsd: 5.99,
-    format: "digital",
-    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154218/ibaskin_media/images/tiny-little-seeds.jpg",
-    description:
-      "Short, uplifting meditations on planting faith in small, daily moments.",
-    heyzineEmbedUrl: "https://heyzine.com/flip-book/example-tiny-seeds",
-    active: true,
-  },
-  {
     id: "book-50-truths",
     slug: "50-truths-and-the-lies",
     title: "50 Truths and the Lies",
@@ -221,6 +207,20 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     description:
       "Fifty declarations of truth paired against the common lies that hold believers back.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-50-truths",
+    active: true,
+  },
+  {
+    id: "book-between-20-30",
+    slug: "between-20-and-30",
+    title: "Between 20 & 30",
+    subtitle: "Navigating purpose, faith, and growth in your twenties",
+    category: "book",
+    priceUsd: 6.99,
+    format: "both",
+    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154216/ibaskin_media/images/between-20-and-30.jpg",
+    description:
+      "Honest reflections and biblical grounding for the defining decade of transition and becoming.",
+    heyzineEmbedUrl: "https://heyzine.com/flip-book/example-between-20-30",
     active: true,
   },
 ];
