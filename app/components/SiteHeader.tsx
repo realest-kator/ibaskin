@@ -50,11 +50,11 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-40 w-full bg-[#fafbfc] border-b border-[#1d1e1c14]">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 py-3 flex items-center justify-between gap-4">
         {/* Logo */}
-        <Link href="/" className="shrink-0">
+        <Link href="/" className="flex flex-col items-center w-[43px] shrink-0">
           <img
             src="/logo.png"
             alt="iBaskin Media"
-            className="w-[43px] h-[43px] object-contain"
+            className="w-[43px] h-[54px] object-contain"
           />
         </Link>
 
