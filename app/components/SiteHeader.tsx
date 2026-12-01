@@ -51,13 +51,11 @@ export default function SiteHeader() {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 py-3 flex items-center justify-between gap-4">
         {/* Logo */}
         <Link href="/" className="flex flex-col items-center w-[43px] shrink-0">
-          <IBaskinTreeMark color="#0d503f" />
-          <span className="font-sans text-[9.58px] font-bold leading-tight text-[#0d503f] text-center">
-            iBaskin
-          </span>
-          <span className="font-sans text-[5.85px] font-normal tracking-wider leading-tight text-[#0d503f] text-center">
-            MEDIA
-          </span>
+          <img
+            src="/logo(4).svg"
+            alt="iBaskin Media"
+            className="w-[43px] h-[54px] object-contain"
+          />
         </Link>
 
         {/* Centered Desktop Nav */}
