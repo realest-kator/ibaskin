@@ -44,11 +44,11 @@ export default function MagazineClient({
               key={issue.id}
               className="bg-white border border-[#1d1e1c14] rounded-[8px] flex flex-col justify-between overflow-hidden"
             >
-              <div className="h-[280px] sm:h-[320px] bg-[#fff8f5] flex items-center justify-center p-5">
+              <div className="aspect-[2/3] bg-[#fff8f5] overflow-hidden">
                 <img
                   src={issue.coverImage}
                   alt={`Hey Woman Magazine Issue ${idx + 1}`}
-                  className="max-h-full w-auto object-contain drop-shadow-sm"
+                  className="w-full h-full object-cover"
                 />
               </div>
               <div className="p-6 space-y-4">
