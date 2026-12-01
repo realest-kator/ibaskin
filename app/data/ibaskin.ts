@@ -409,9 +409,9 @@ export const INITIAL_WHATS_NEW: WhatsNewItem[] = [
   },
   {
     id: "wn-2",
-    title: "Interwoven",
+    title: "Books",
     tag: "Featured Book",
-    summary: "Faith woven into thought, emotion and action",
+    summary: "Interwoven",
     date: "2026-11-20",
     image: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154215/ibaskin_media/images/interwoven.jpg",
     ctaLabel: "Explore Book",

@@ -185,7 +185,7 @@ ON CONFLICT (slug) DO UPDATE SET
   updated_at = NOW();
 
 -- 2. WHAT'S NEW AT IBASKIN (Max 2 published items shown on homepage)
-DELETE FROM public.ibaskin_whats_new WHERE title IN ('iBaskin Music', 'Magazine', 'Hey Woman', 'Interwoven');
+DELETE FROM public.ibaskin_whats_new WHERE title IN ('iBaskin Music', 'Magazine', 'Hey Woman', 'Interwoven', 'Books');
 INSERT INTO public.ibaskin_whats_new
   (title, tag, summary, date, image, cta_label, cta_href, pinned, status)
 VALUES
@@ -201,9 +201,9 @@ VALUES
     'published'
   ),
   (
-    'Interwoven',
+    'Books',
     'Featured Book',
-    'Faith woven into thought, emotion and action',
+    'Interwoven',
     '2026-11-20',
     'https://res.cloudinary.com/lneyhhed/image/upload/v1796154215/ibaskin_media/images/interwoven.jpg',
     'Explore Book',
