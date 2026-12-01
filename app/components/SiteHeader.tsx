@@ -47,14 +47,14 @@ export default function SiteHeader() {
   if (pathname?.startsWith("/locker")) return null;
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#fafbfc] border-b border-[#1d1e1c14] h-[78px]">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 h-full flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 w-full bg-[#fafbfc] border-b border-[#1d1e1c14]">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 py-3 flex items-center justify-between gap-4">
         {/* Logo */}
         <Link href="/" className="shrink-0">
           <img
             src="/logo.png"
             alt="iBaskin Media"
-            className="h-[54px] w-auto object-contain"
+            className="h-10 w-auto"
           />
         </Link>
 
