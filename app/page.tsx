@@ -288,8 +288,13 @@ export default async function HomePage() {
           <p className="font-display text-[11px] sm:text-xs uppercase tracking-[1.2px] text-[#1f1e1dd9]">
             OUR FOUNDATION
           </p>
+          <h2 className="font-display text-[32px] sm:text-[42px] font-semibold tracking-[-0.02em] text-[#1f1e1d] leading-[1.15]">
+            A little room to be heard.
+            <br />
+            A little more room to hope.
+          </h2>
           <p className="text-[#666662] text-[15px] sm:text-[16px] leading-relaxed">
-            At the heart of The Baskin Foundation is a deep belief that caring for people goes beyond meeting physical needs. Rooted in faith and a passion for mental, emotional and psychological well-being, we are committed to supporting people in need through meaningful initiatives, faith-based psychological support and community outreach. Through initiatives such as The Listening Ear, we hope to create safe spaces, offer meaningful support and remind people that their well-being matters.
+            At the heart of The iBaskin Foundation is a deep belief that caring for people goes beyond meeting physical needs. Rooted in faith and a passion for mental, emotional and psychological well-being, we are committed to supporting people in need through meaningful initiatives, faith-based psychological support and community outreach. Through initiatives such as The Listening Ear, we hope to create safe spaces, offer meaningful support and remind people that their well-being matters.
           </p>
           <Link
             href="/foundation"

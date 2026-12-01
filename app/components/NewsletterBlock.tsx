@@ -37,7 +37,7 @@ export default function NewsletterBlock() {
     <section className="bg-[#0d503f] text-white py-16 sm:py-20">
       <div className="max-w-4xl mx-auto px-5 sm:px-8 text-center space-y-5">
         <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#ffe51f]">
-          Join 1,000+ readers
+          Newsletter
         </div>
         <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">
           Great stories are worth waiting for.
