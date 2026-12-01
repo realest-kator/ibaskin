@@ -159,11 +159,11 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     format: "both",
     featured: true,
     badge: "Featured Book",
-    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076354/ibaskin_media/images/interwoven.jpg",
+    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154215/ibaskin_media/images/interwoven.jpg",
     description:
       "eBook. Explore how faith weaves through everyday thoughts, emotions, and intentional action.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-interwoven",
-    downloadFileUrl: "https://res.cloudinary.com/xsmuyjy5/raw/upload/v1796149250/ibaskin_media/ebooks/interwoven-ebook.epub",
+    downloadFileUrl: "https://res.cloudinary.com/lneyhhed/raw/upload/v1796154229/ibaskin_media/ebooks/interwoven-ebook.epub",
     active: true,
   },
   {
@@ -174,7 +174,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     category: "book",
     priceUsd: 6.99,
     format: "both",
-    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076356/ibaskin_media/images/between-20-and-30.jpg",
+    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154216/ibaskin_media/images/between-20-and-30.jpg",
     description:
       "Honest reflections and biblical grounding for the defining decade of transition and becoming.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-between-20-30",
@@ -188,11 +188,11 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     category: "book",
     priceUsd: 5.99,
     format: "both",
-    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076358/ibaskin_media/images/tip-toes-to-the-top.jpg",
+    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154218/ibaskin_media/images/tip-toes-to-the-top.jpg",
     description:
       "A practical and devotional guide to perseverance, humility, and steady spiritual ascent.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-tip-toes",
-    downloadFileUrl: "https://res.cloudinary.com/xsmuyjy5/raw/upload/v1796149253/ibaskin_media/ebooks/tip-toes-to-the-top-ebook.epub",
+    downloadFileUrl: "https://res.cloudinary.com/lneyhhed/raw/upload/v1796154230/ibaskin_media/ebooks/tip-toes-to-the-top-ebook.epub",
     active: true,
   },
   {
@@ -203,7 +203,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     category: "book",
     priceUsd: 5.99,
     format: "digital",
-    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076357/ibaskin_media/images/tiny-little-seeds.jpg",
+    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154218/ibaskin_media/images/tiny-little-seeds.jpg",
     description:
       "Short, uplifting meditations on planting faith in small, daily moments.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-tiny-seeds",
@@ -217,7 +217,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     category: "book",
     priceUsd: 6.99,
     format: "digital",
-    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076352/ibaskin_media/images/50-truths-and-the-lies.jpg",
+    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154219/ibaskin_media/images/50-truths-and-the-lies.jpg",
     description:
       "Fifty declarations of truth paired against the common lies that hold believers back.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-50-truths",
@@ -266,7 +266,7 @@ export const INITIAL_MUSIC: MusicRelease[] = [
     id: "music-born-of-his-presence",
     title: "Born of his Presence",
     artist: "iBaskin Music",
-    coverImage: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076362/ibaskin_media/images/born-of-his-presence.png",
+    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154228/ibaskin_media/images/born-of-his-presence.png",
     streamingUrl: "/music",
     priceUsd: 0,
   },
@@ -404,7 +404,7 @@ export const INITIAL_WHATS_NEW: WhatsNewItem[] = [
     tag: "Music",
     summary: "Stream our latest album, Born of his Presence",
     date: "2026-11-30",
-    image: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076362/ibaskin_media/images/born-of-his-presence.png",
+    image: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154228/ibaskin_media/images/born-of-his-presence.png",
     ctaLabel: "Listen Now",
     ctaHref: "/music",
     pinned: true,

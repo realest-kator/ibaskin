@@ -35,6 +35,7 @@ import {
   BookMarked,
   ChevronDown,
   ChevronUp,
+  Image as ImageIcon,
 } from "lucide-react";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -104,6 +105,135 @@ function AdminUploadButton({
       </button>
       {error && <span className="text-[11px] text-[#d44c0c]">{error}</span>}
     </div>
+  );
+}
+
+function MediaLibraryPickerButton({
+  kind = "image",
+  onSelect,
+}: {
+  kind?: "image" | "ebook";
+  onSelect: (url: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [resources, setResources] = useState<Array<{ public_id: string; secure_url: string; format?: string }>>([]);
+  const [err, setErr] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    setErr(null);
+    try {
+      const resType = kind === "ebook" ? "raw" : "image";
+      const res = await fetch(`/api/admin/cloudinary/resources?resource_type=${resType}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setErr(data.error || "Failed to load media library");
+      } else {
+        setResources(data.resources || []);
+      }
+    } catch {
+      setErr("Network error loading media library");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(true);
+          load();
+        }}
+        className="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold border border-[#0d503f] text-[#0d503f] hover:bg-[#0d503f] hover:text-white transition-colors whitespace-nowrap cursor-pointer shrink-0"
+      >
+        <ImageIcon className="w-3.5 h-3.5" />
+        <span>Media Library</span>
+      </button>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          onClick={() => setOpen(false)}
+        >
+          <div
+            className="bg-white border border-[#1d1e1c14] max-w-3xl w-full max-h-[80vh] flex flex-col shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-[#1d1e1c14] flex items-center justify-between">
+              <h3 className="font-display text-base font-semibold text-[#1f1e1d]">
+                Select {kind === "ebook" ? "eBook / PDF" : "Image"} from Media Library
+              </h3>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="p-1 text-[#757575] hover:text-[#1f1e1d] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 overflow-y-auto flex-1">
+              {loading ? (
+                <div className="flex items-center justify-center py-12 text-sm text-[#757575] gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Loading Cloudinary library...</span>
+                </div>
+              ) : err ? (
+                <p className="text-sm text-[#d44c0c] py-6 text-center">{err}</p>
+              ) : resources.length === 0 ? (
+                <p className="text-sm text-[#757575] py-8 text-center">
+                  No {kind === "ebook" ? "raw files" : "images"} found in Cloudinary yet.
+                </p>
+              ) : kind === "ebook" ? (
+                <div className="space-y-2">
+                  {resources.map((r) => (
+                    <button
+                      key={r.public_id}
+                      type="button"
+                      onClick={() => {
+                        onSelect(r.secure_url);
+                        setOpen(false);
+                      }}
+                      className="w-full text-left px-4 py-3 border border-[#1d1e1c14] hover:border-[#0d503f] hover:bg-[#f9f9f9] flex items-center justify-between gap-3 cursor-pointer"
+                    >
+                      <span className="text-sm font-medium text-[#1f1e1d] truncate">{r.public_id}</span>
+                      <span className="text-xs text-[#0d503f] font-semibold shrink-0">Select</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {resources.map((r) => (
+                    <button
+                      key={r.public_id}
+                      type="button"
+                      onClick={() => {
+                        onSelect(r.secure_url);
+                        setOpen(false);
+                      }}
+                      className="group border border-[#1d1e1c14] hover:border-[#0d503f] overflow-hidden text-left bg-[#f5f5f5] cursor-pointer"
+                    >
+                      <div className="aspect-square overflow-hidden">
+                        <img
+                          src={r.secure_url}
+                          alt={r.public_id}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        />
+                      </div>
+                      <div className="px-2 py-1.5 text-[11px] text-[#666662] truncate bg-white">
+                        {r.public_id.split("/").pop()}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -946,6 +1076,10 @@ function CatalogForm({
               label="Upload Image"
               onUploaded={(url) => set("cover_image", url)}
             />
+            <MediaLibraryPickerButton
+              kind="image"
+              onSelect={(url) => set("cover_image", url)}
+            />
           </div>
           <p className="text-[11px] text-[#757575]">Stored in Cloudinary (ibaskin_media/images).</p>
         </div>
@@ -976,6 +1110,10 @@ function CatalogForm({
               kind="ebook"
               label="Upload PDF/eBook"
               onUploaded={(url) => set("download_file_url", url)}
+            />
+            <MediaLibraryPickerButton
+              kind="ebook"
+              onSelect={(url) => set("download_file_url", url)}
             />
           </div>
           <p className="text-[11px] text-[#757575]">Stored in Cloudinary (ibaskin_media/ebooks). Only accessible to paid customers via secure token.</p>
@@ -1896,6 +2034,10 @@ function WhatsNewForm({
               label="Upload Image"
               onUploaded={(url) => set("image", url)}
             />
+            <MediaLibraryPickerButton
+              kind="image"
+              onSelect={(url) => set("image", url)}
+            />
           </div>
         </div>
 
@@ -2034,11 +2176,17 @@ function JournalTab({ showToast }: { showToast: (m: string, t?: "success" | "err
                 className="w-full px-3.5 py-2.5 text-sm border border-[#1d1e1c14] focus:border-[#0d503f] outline-none"
               />
               {f === "coverImage" && (
-                <AdminUploadButton
-                  kind="image"
-                  label="Upload Image"
-                  onUploaded={(url) => setForm((p) => ({ ...p, coverImage: url }))}
-                />
+                <>
+                  <AdminUploadButton
+                    kind="image"
+                    label="Upload Image"
+                    onUploaded={(url) => setForm((p) => ({ ...p, coverImage: url }))}
+                  />
+                  <MediaLibraryPickerButton
+                    kind="image"
+                    onSelect={(url) => setForm((p) => ({ ...p, coverImage: url }))}
+                  />
+                </>
               )}
             </div>
           </div>
@@ -2214,6 +2362,10 @@ function WatchTab({ showToast }: { showToast: (m: string, t?: "success" | "error
               kind="image"
               label="Upload Image"
               onUploaded={(url) => setForm((p) => ({ ...p, thumbnail: url }))}
+            />
+            <MediaLibraryPickerButton
+              kind="image"
+              onSelect={(url) => setForm((p) => ({ ...p, thumbnail: url }))}
             />
           </div>
         </div>

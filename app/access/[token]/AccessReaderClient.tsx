@@ -69,15 +69,17 @@ export default function AccessReaderClient({
                 </button>
               )}
 
-              <a
-                href={`/api/reader?orderId=${orderId}&itemId=${item.id}&token=${token}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#1d1e1c14] text-[#1f1e1d] text-sm font-medium hover:border-[#0d503f] transition-colors"
-              >
-                <ExternalLink className="w-4 h-4" />
-                <span>Open Fullscreen</span>
-              </a>
+              {item.heyzineEmbedUrl && (
+                <a
+                  href={`/api/reader?orderId=${orderId}&itemId=${item.id}&token=${token}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#1d1e1c14] text-[#1f1e1d] text-sm font-medium hover:border-[#0d503f] transition-colors"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  <span>Open Fullscreen</span>
+                </a>
+              )}
 
               <a
                 href={`/api/download?orderId=${orderId}&itemId=${item.id}&token=${token}`}

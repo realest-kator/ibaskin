@@ -283,7 +283,7 @@ export default async function HomePage() {
       {/* 4. OUR FOUNDATION */}
       <section
         id="foundation"
-        className="bg-white border-b border-black/10 py-16 sm:py-20 px-4 sm:px-8 lg:px-12"
+        className="bg-white pt-16 pb-10 sm:pt-20 sm:pb-12 px-4 sm:px-8 lg:px-12"
       >
         <div className="max-w-[780px] mx-auto flex flex-col items-center text-center gap-6">
           <p className="font-display text-[11px] sm:text-xs uppercase tracking-[1.2px] text-[#1f1e1dd9]">
@@ -303,6 +303,56 @@ export default async function HomePage() {
           >
             Learn More
           </Link>
+
+          <div className="pt-6 space-y-2">
+            <h3 className="font-display text-[26px] sm:text-[34px] font-semibold text-[#1f1e1d]">
+              The Listening Ear
+            </h3>
+            <p className="text-[#666662] text-[15px] sm:text-[16px] leading-relaxed max-w-[460px] mx-auto">
+              An initiative of the iBaskin Foundation that provides free faith
+              based counseling.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. YELLOW LISTENING EAR BANNER (Exact Framer #ffe51f Card + Cal.com) */}
+      <section className="bg-white pb-16 sm:pb-20 px-4 sm:px-8 lg:px-12 border-b border-black/10">
+        <div className="max-w-[1200px] mx-auto bg-[#ffe51f] rounded-[8px] overflow-hidden flex flex-col lg:flex-row items-center">
+          <div className="w-full lg:w-[44%] relative h-[240px] sm:h-[320px] lg:h-[360px] shrink-0 overflow-hidden">
+            <img
+              src="/images/ibaskin/2GQZPA9aG7b0Ys07PD5Y0T5HoQ-64f7fb.png"
+              alt="The Listening Ear"
+              className="w-full h-full object-cover object-center grayscale-[0.73] mix-blend-hard-light"
+              style={{
+                maskImage:
+                  "linear-gradient(301deg, rgba(0, 0, 0, 0) 11.7%, rgba(0, 0, 0, 0.98) 100%)",
+                WebkitMaskImage:
+                  "linear-gradient(301deg, rgba(0, 0, 0, 0) 11.7%, rgba(0, 0, 0, 0.98) 100%)",
+              }}
+            />
+          </div>
+
+          <div className="flex-1 p-6 sm:p-10 lg:p-12 lg:pr-16 space-y-4">
+            <h2 className="font-display text-[26px] sm:text-[34px] font-semibold text-[#1f1e1d] leading-[1.18]">
+              You Don&rsquo;t Have to Figure It All Out Alone.
+            </h2>
+            <p className="text-[#1f1e1d]/80 text-[15px] sm:text-base leading-relaxed max-w-[520px]">
+              Whether you need someone to talk to, a listening ear, thoughtful
+              insight, or encouragement along the way, we&rsquo;re here to
+              listen.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <a
+                href="https://cal.com/ibaskin-media-listening-ear"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center px-7 py-3 rounded-[4px] bg-[#0d503f] text-white text-[14px] font-medium tracking-[0.42px] hover:bg-[#0d4c3b] transition-colors"
+              >
+                Schedule a conversation
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
