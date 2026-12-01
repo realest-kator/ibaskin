@@ -117,7 +117,7 @@ export default async function HomePage() {
                 {item.ctaHref ? (
                   <Link href={item.ctaHref} className="block group">
                     {item.image && (
-                      <div className="aspect-[3/4] rounded-[8px] overflow-hidden bg-[#f5f5f5]">
+                      <div className="aspect-square rounded-[8px] overflow-hidden bg-[#f5f5f5]">
                         <img
                           src={item.image}
                           alt={item.title}
@@ -128,7 +128,7 @@ export default async function HomePage() {
                   </Link>
                 ) : (
                   item.image && (
-                    <div className="aspect-[3/4] rounded-[8px] overflow-hidden bg-[#f5f5f5]">
+                    <div className="aspect-square rounded-[8px] overflow-hidden bg-[#f5f5f5]">
                       <img
                         src={item.image}
                         alt={item.title}
