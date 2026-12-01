@@ -31,12 +31,12 @@ export default function BooksClient({ books }: { books: CatalogItem[] }) {
       {/* Featured Book */}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 overflow-hidden rounded-sm border border-[#e8e8e6]">
-          <div className="bg-[#fff8f5] flex items-center justify-center min-h-[320px] overflow-hidden p-10 sm:p-16">
-            <div className="w-full max-w-[260px] aspect-[2/3] overflow-hidden rounded-sm shadow-md">
+          <div className="bg-[#fff8f5] flex items-center justify-center min-h-[320px] overflow-hidden p-8 sm:p-12">
+            <div className="w-full max-w-[260px] aspect-[2/3] overflow-hidden rounded-sm">
               <img
                 src={featured.coverImage}
                 alt={featured.title}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             </div>
           </div>
@@ -100,11 +100,11 @@ export default function BooksClient({ books }: { books: CatalogItem[] }) {
               key={book.id}
               className="bg-white border border-[#e8e8e6] rounded-[8px] flex flex-col overflow-hidden"
             >
-              <div className="aspect-[2/3] bg-[#f7f4f0] overflow-hidden">
+              <div className="aspect-[3/4] bg-[#f7f4f0] p-4 flex items-center justify-center overflow-hidden">
                 <img
                   src={book.coverImage}
                   alt={book.title}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
               </div>
               <div className="p-5 flex flex-col gap-3 flex-1">
