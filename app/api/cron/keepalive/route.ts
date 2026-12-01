@@ -24,7 +24,7 @@ export async function GET() {
 
     // 1. Read query: fetch product count
     const { count, error: readError } = await supabase
-      .from("products")
+      .from("ibaskin_products")
       .select("id", { count: "exact", head: true });
 
     if (readError) {
@@ -32,14 +32,21 @@ export async function GET() {
       return NextResponse.json({ ok: false, error: readError.message }, { status: 500 });
     }
 
-    // 2. Real PostgreSQL write transaction: touch site_settings.updated_at
-    // CRITICAL FOR FREE TIER: Supabase's auto-pause monitor looks for active PostgreSQL WAL & I/O.
-    // Pure HEAD requests or cached queries can be bypassed by Supabase's pause monitor.
-    // An active UPDATE ensures the PostgreSQL backend registers real transaction activity.
-    const { error: writeError } = await supabase
+    // 2. Real PostgreSQL write transaction: touch site_settings.updated_at for id='ibaskin'
+    const { data: existingSettings } = await supabase
       .from("site_settings")
-      .update({ updated_at: timestamp })
-      .eq("id", "global");
+      .select("id")
+      .eq("id", "ibaskin")
+      .maybeSingle();
+
+    const { error: writeError } = existingSettings
+      ? await supabase
+          .from("site_settings")
+          .update({ updated_at: timestamp })
+          .eq("id", "ibaskin")
+      : await supabase
+          .from("site_settings")
+          .insert({ id: "ibaskin", settings: {}, updated_at: timestamp });
 
     let touched = true;
     if (writeError) {

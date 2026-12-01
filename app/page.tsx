@@ -297,12 +297,20 @@ export default async function HomePage() {
           <p className="text-[#666662] text-[15px] sm:text-[16px] leading-relaxed">
             At the heart of The iBaskin Foundation is a deep belief that caring for people goes beyond meeting physical needs. Rooted in faith and a passion for mental, emotional and psychological well-being, we are committed to supporting people in need through meaningful initiatives, faith-based psychological support and community outreach. Through initiatives such as The Listening Ear, we hope to create safe spaces, offer meaningful support and remind people that their well-being matters.
           </p>
-          <Link
-            href="/foundation"
-            className="inline-flex items-center justify-center px-8 py-3 rounded-[4px] bg-[#ffe51f] text-[#1f1e1d] text-[14px] font-medium tracking-[0.42px] leading-[20px] hover:bg-[#f5da00] transition-colors"
-          >
-            Learn More
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/foundation"
+              className="inline-flex items-center justify-center px-8 py-3 rounded-[4px] bg-[#ffe51f] text-[#1f1e1d] text-[14px] font-medium tracking-[0.42px] leading-[20px] hover:bg-[#f5da00] transition-colors"
+            >
+              Learn More
+            </Link>
+            <Link
+              href="/foundation#give"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-[4px] bg-[#0d503f] text-white text-[14px] font-medium tracking-[0.42px] leading-[20px] hover:bg-[#0d4c3b] transition-colors"
+            >
+              Give
+            </Link>
+          </div>
         </div>
       </section>
 

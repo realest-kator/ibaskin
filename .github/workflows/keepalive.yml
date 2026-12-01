@@ -22,17 +22,17 @@ jobs:
             
             # Read query
             READ_STATUS=$(curl -s -o /tmp/sb_read.json -w "%{http_code}" \
-              "${SUPABASE_URL}/rest/v1/ibaskin_catalog?select=id&limit=1" \
+              "${SUPABASE_URL}/rest/v1/ibaskin_products?select=id&limit=1" \
               -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
               -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}")
             
             echo "Supabase Read Status: $READ_STATUS"
             cat /tmp/sb_read.json || true
             
-            # Write transaction: update ibaskin_settings.updated_at to ensure PostgreSQL WAL activity
+            # Write transaction: update site_settings.updated_at to ensure PostgreSQL WAL activity
             TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
             WRITE_STATUS=$(curl -s -o /tmp/sb_write.json -w "%{http_code}" \
-              -X PATCH "${SUPABASE_URL}/rest/v1/ibaskin_settings?id=eq.global" \
+              -X PATCH "${SUPABASE_URL}/rest/v1/site_settings?id=eq.ibaskin" \
               -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
               -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
               -H "Content-Type: application/json" \
