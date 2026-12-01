@@ -40,7 +40,7 @@ export default function FoundationPage() {
               The Listening Ear
             </h2>
             <p className="text-sm sm:text-base text-[#666662] leading-relaxed max-w-2xl">
-              The Listening Ear is an initiative of The Baskin Foundation, created to provide a safe and supportive space for people navigating difficult moments in life. Through scheduled sessions with faith-based counselling psychologists, you can share what is on your mind, talk through your experiences and receive thoughtful insight and guidance where needed. If you need someone to listen, help you gain perspective or simply sit with you through a difficult season, we are here to listen with care, compassion and understanding. You do not have to figure it all out on your own.
+              The Listening Ear is an initiative of The Baskin Foundation, created to provide a safe and supportive space for people navigating difficult moments in life. Through scheduled sessions with faith-based counselling psychologists, you can share what is on your mind, talk through your experiences and receive thoughtful insight and guidance where needed. If you need someone to listen, help you gain perspective or simply sit with you through a difficult season, we are here to listen with care, compassion and understanding. <strong className="font-semibold text-[#1f1e1d]">You don&apos;t have to figure it all out on your own.</strong>
             </p>
           </div>
 

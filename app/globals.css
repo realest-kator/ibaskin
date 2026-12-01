@@ -31,34 +31,36 @@
   --font-mono: var(--font-geist-mono), monospace;
 }
 
-html {
-  scroll-behavior: smooth;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-body {
-  background-color: var(--ib-canvas);
-  color: var(--ib-text-primary);
-  font-family: var(--font-sans);
-  overflow-x: clip;
-  min-height: 100vh;
-}
+  body {
+    background-color: var(--ib-canvas);
+    color: var(--ib-text-primary);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    min-height: 100vh;
+  }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-}
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
 
-img, video {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
+  img, video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--ib-forest);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 2px solid var(--ib-forest);
+    outline-offset: 2px;
+  }
 }
 
 .font-display {

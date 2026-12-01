@@ -163,6 +163,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     description:
       "eBook. Explore how faith weaves through everyday thoughts, emotions, and intentional action.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-interwoven",
+    downloadUrl: "https://res.cloudinary.com/xsmuyjy5/raw/upload/v1796149250/ibaskin_media/ebooks/interwoven-ebook.epub",
     active: true,
   },
   {
@@ -191,6 +192,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     description:
       "A practical and devotional guide to perseverance, humility, and steady spiritual ascent.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-tip-toes",
+    downloadUrl: "https://res.cloudinary.com/xsmuyjy5/raw/upload/v1796149253/ibaskin_media/ebooks/tip-toes-to-the-top-ebook.epub",
     active: true,
   },
   {
@@ -400,7 +402,7 @@ export const INITIAL_WHATS_NEW: WhatsNewItem[] = [
     id: "wn-1",
     title: "iBaskin Music",
     tag: "Music",
-    summary: "Our latest album, Born of his Presence",
+    summary: "Stream our latest album, Born of his Presence",
     date: "2026-11-30",
     image: "https://res.cloudinary.com/xsmuyjy5/image/upload/v1796076362/ibaskin_media/images/born-of-his-presence.png",
     ctaLabel: "Listen Now",
@@ -409,9 +411,9 @@ export const INITIAL_WHATS_NEW: WhatsNewItem[] = [
   },
   {
     id: "wn-2",
-    title: "Hey Woman",
+    title: "Magazine",
     tag: "Magazine",
-    summary: "Issue 02 - now available",
+    summary: "Issue 02",
     date: "2026-11-20",
     image: "/images/ibaskin/yB1E8nXuUFad7OMjCqHyivBDs829f.png",
     ctaLabel: "Read Issue 02",

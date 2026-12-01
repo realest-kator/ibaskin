@@ -122,10 +122,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${gelasio.variable} ${poppins.variable} ${inter.variable} ${dmSans.variable} ${dmSerifDisplay.variable} ${geistMono.variable} scroll-smooth overflow-x-hidden`}
+      className={`${fraunces.variable} ${gelasio.variable} ${poppins.variable} ${inter.variable} ${dmSans.variable} ${dmSerifDisplay.variable} ${geistMono.variable} scroll-smooth overflow-x-clip`}
       suppressHydrationWarning
     >
-      <body className="antialiased bg-[#f9f9f9] text-[#1f1e1d] font-sans min-h-screen flex flex-col justify-between overflow-x-hidden">
+      <body className="antialiased bg-[#f9f9f9] text-[#1f1e1d] font-sans min-h-screen flex flex-col justify-between overflow-x-clip">
         <CartProvider>
           <SiteHeader />
           <main className="flex-1">{children}</main>

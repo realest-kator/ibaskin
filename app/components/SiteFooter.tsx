@@ -41,8 +41,12 @@ export default function SiteFooter() {
       <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20">
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-8 sm:gap-10">
           <div className="col-span-2 md:col-span-2 space-y-6">
-            <Link href="/" className="inline-flex shrink-0" aria-label="iBaskin Media home">
-              <img src="/logo.svg" alt="iBaskin Media" className="h-[150px] sm:h-[190px] w-auto object-contain" />
+            <Link href="/" className="inline-block shrink-0" aria-label="iBaskin Media home">
+              <img
+                src="/logo2.svg?v=2"
+                alt="iBaskin Media"
+                className="h-[54px] w-auto object-contain brightness-0 invert"
+              />
             </Link>
 
             <div className="flex items-center gap-3 pt-1">
