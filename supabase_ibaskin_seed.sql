@@ -45,7 +45,7 @@ VALUES
     'Short, uplifting meditations on planting faith in small, daily moments.',
     NULL,
     'https://heyzine.com/flip-book/example-tiny-seeds',
-    NULL,
+    'https://res.cloudinary.com/lneyhhed/raw/upload/v1796163375/ibaskin_media/ebooks/tiny-little-seeds-ebook.epub',
     NULL,
     NULL
   ),

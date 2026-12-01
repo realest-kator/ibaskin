@@ -44,6 +44,7 @@ export interface MusicRelease {
   artist: string;
   coverImage: string;
   streamingUrl?: string;
+  audioPreviewUrl?: string;
   priceUsd?: number;
 }
 
@@ -178,6 +179,7 @@ export const INITIAL_BOOKS: CatalogItem[] = [
     description:
       "Short, uplifting meditations on planting faith in small, daily moments.",
     heyzineEmbedUrl: "https://heyzine.com/flip-book/example-tiny-seeds",
+    downloadFileUrl: "https://res.cloudinary.com/lneyhhed/raw/upload/v1796163375/ibaskin_media/ebooks/tiny-little-seeds-ebook.epub",
     active: true,
   },
   {
@@ -272,31 +274,27 @@ export const INITIAL_MUSIC: MusicRelease[] = [
   },
   {
     id: "music-1",
-    title: "Bring Me Closer",
-    artist: "iBaskin Music",
-    coverImage: "/images/ibaskin/ULAlgpValdOVmCLRmCcLfJfZhvUace0.jpg",
-    streamingUrl: "https://music.youtube.com/search?q=iBaskin+Bring+Me+Closer",
-  },
-  {
-    id: "music-2",
     title: "He Is It All",
-    artist: "iBaskin Music",
-    coverImage: "/images/ibaskin/mzMFvR4tJPxw84gIisw4HxZRoMwbd31.png",
+    artist: "iBaskin Music · Album Preview",
+    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154228/ibaskin_media/images/born-of-his-presence.png",
+    audioPreviewUrl: "/audio/he-is-it-all-cut.wav",
     streamingUrl: "https://music.youtube.com/search?q=iBaskin+He+Is+It+All",
   },
   {
-    id: "music-3",
-    title: "The God Who Sees Me",
-    artist: "iBaskin Music",
-    coverImage: "/images/ibaskin/Zjl0OcZed0BrYPanQsSOMQxIfkace0.jpg",
-    streamingUrl: "https://music.youtube.com/search?q=iBaskin+The+God+Who+Sees+Me",
+    id: "music-2",
+    title: "That's Who You Are",
+    artist: "iBaskin Music · Album Preview",
+    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154228/ibaskin_media/images/born-of-his-presence.png",
+    audioPreviewUrl: "/audio/that-s-who-you-are-cut.wav",
+    streamingUrl: "https://music.youtube.com/search?q=iBaskin+Thats+Who+You+Are",
   },
   {
-    id: "music-4",
-    title: "You Are Inexplainable",
-    artist: "iBaskin Music",
-    coverImage: "/images/ibaskin/onwy8fVqQR29MQsJNK2CJXyuyIbd31.png",
-    streamingUrl: "https://music.youtube.com/search?q=iBaskin+You+Are+Inexplainable",
+    id: "music-3",
+    title: "You Took Fear Away",
+    artist: "iBaskin Music · Album Preview",
+    coverImage: "https://res.cloudinary.com/lneyhhed/image/upload/v1796154228/ibaskin_media/images/born-of-his-presence.png",
+    audioPreviewUrl: "/audio/you-took-fear-away-cut.wav",
+    streamingUrl: "https://music.youtube.com/search?q=iBaskin+You+Took+Fear+Away",
   },
 ];
 

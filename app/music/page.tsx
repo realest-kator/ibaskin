@@ -1,6 +1,7 @@
 import React from "react";
 import { getMusicReleases } from "@/lib/ibaskinData";
 import { brand } from "@/lib/brand";
+import MusicClient from "./MusicClient";
 
 export const dynamic = "force-dynamic";
 
@@ -19,49 +20,20 @@ export default async function MusicPage() {
     <div className="bg-[#f9f9f9] text-[#1f1e1d] overflow-x-hidden">
       {/* Album grid section */}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-10">
-        {/* 4-column square grid matching Framer */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
-          {releases.map((track) => (
-            <article key={track.id} className="flex flex-col">
-              {/* Square album art */}
-              <div className="aspect-square overflow-hidden bg-[#1f1e1d]">
-                <img
-                  src={track.coverImage}
-                  alt={track.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              {/* Title row with orange play button */}
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <div className="flex flex-col min-w-0">
-                  <span className="font-display text-sm sm:text-base font-semibold text-[#1f1e1d] leading-snug truncate">
-                    {track.title}
-                  </span>
-                  <span className="text-xs text-[#888884] mt-0.5">
-                    {track.artist}
-                  </span>
-                </div>
-                {/* Orange circular play button */}
-                <a
-                  href={track.streamingUrl || youtubeMusicUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Play ${track.title}`}
-                  className="shrink-0 w-9 h-9 rounded-full bg-[#d44c0c] hover:bg-[#c0430a] flex items-center justify-center transition-colors"
-                >
-                  {/* Play triangle */}
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="w-4 h-4 text-white fill-white translate-x-[1px]"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <polygon points="6,4 20,12 6,20" />
-                  </svg>
-                </a>
-              </div>
-            </article>
-          ))}
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0d503f]">
+              The Voice &middot; Born of his Presence
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-1">
+              Album &amp; Track Previews
+            </h1>
+          </div>
+          <p className="text-xs sm:text-sm text-[#666662]">
+            Tap play on any track for an inline preview.
+          </p>
         </div>
+        <MusicClient releases={releases} fallbackStreamingUrl={youtubeMusicUrl} />
       </section>
 
       {/* Listen now on platforms */}
