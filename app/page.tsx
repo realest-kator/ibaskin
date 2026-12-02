@@ -23,17 +23,23 @@ async function getWhatsNew(): Promise<WhatsNewItem[]> {
 
     if (error || !data || data.length === 0) return INITIAL_WHATS_NEW;
 
-    return data.map((row) => ({
-      id: row.id,
-      title: row.title,
-      tag: row.tag,
-      summary: row.summary,
-      date: row.date,
-      image: row.image || undefined,
-      ctaLabel: row.cta_label || undefined,
-      ctaHref: row.cta_href || undefined,
-      pinned: row.pinned,
-    }));
+    return data.map((row) => {
+      const img = row.image ? String(row.image) : undefined;
+      return {
+        id: row.id,
+        title: row.title,
+        tag: row.tag,
+        summary: row.summary,
+        date: row.date,
+        image:
+          img && img.includes("born-of-his-presence.png")
+            ? "/images/ibaskin/born-of-his-presence.jpg"
+            : img,
+        ctaLabel: row.cta_label || undefined,
+        ctaHref: row.cta_href || undefined,
+        pinned: row.pinned,
+      };
+    });
   } catch {
     return INITIAL_WHATS_NEW;
   }
@@ -117,7 +123,7 @@ export default async function HomePage() {
                 {item.ctaHref ? (
                   <Link href={item.ctaHref} className="block group">
                     {item.image && (
-                      <div className="aspect-square rounded-[8px] overflow-hidden bg-[#f5f5f5]">
+                      <div className="aspect-square rounded-[8px] overflow-hidden bg-[#f5f5f5] border border-black/10">
                         <img
                           src={item.image}
                           alt={item.title}
@@ -128,7 +134,7 @@ export default async function HomePage() {
                   </Link>
                 ) : (
                   item.image && (
-                    <div className="aspect-square rounded-[8px] overflow-hidden bg-[#f5f5f5]">
+                    <div className="aspect-square rounded-[8px] overflow-hidden bg-[#f5f5f5] border border-black/10">
                       <img
                         src={item.image}
                         alt={item.title}
@@ -306,7 +312,7 @@ export default async function HomePage() {
             </Link>
             <Link
               href="/foundation#give"
-              className="inline-flex items-center justify-center px-6 py-3 rounded-[4px] bg-[#0d503f] text-white text-[14px] font-medium tracking-[0.42px] leading-[20px] hover:bg-[#0d4c3b] transition-colors"
+              className="inline-flex items-center justify-center px-8 py-3 rounded-[4px] bg-[#0d503f] text-white text-[14px] font-medium tracking-[0.42px] leading-[20px] hover:bg-[#0d4c3b] transition-colors"
             >
               Give
             </Link>

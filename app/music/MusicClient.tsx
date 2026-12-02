@@ -26,10 +26,10 @@ export default function MusicClient({
   }, []);
 
   const togglePreview = (track: MusicRelease) => {
-    if (!track.audioPreviewUrl) {
-      window.open(track.streamingUrl || fallbackStreamingUrl, "_blank", "noopener,noreferrer");
-      return;
-    }
+    const previewUrl =
+      track.audioPreviewUrl ||
+      releases.find((r) => r.audioPreviewUrl)?.audioPreviewUrl;
+    if (!previewUrl) return;
 
     if (playingId === track.id && audioRef.current) {
       audioRef.current.pause();
@@ -41,7 +41,7 @@ export default function MusicClient({
       audioRef.current.pause();
     }
 
-    const audio = new Audio(track.audioPreviewUrl);
+    const audio = new Audio(previewUrl);
     audioRef.current = audio;
     audio.onended = () => setPlayingId(null);
     audio.onerror = () => setPlayingId(null);

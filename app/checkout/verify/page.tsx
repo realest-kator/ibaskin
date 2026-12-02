@@ -9,7 +9,8 @@ import { brand } from "@/lib/brand";
 
 function CheckoutVerifyContent() {
   const params = useSearchParams();
-  const reference = params.get("reference");
+  const reference = params.get("reference") || params.get("tx_ref");
+  const transactionId = params.get("transaction_id");
   const orderType = params.get("orderType") || "catalog";
   const { clearCart } = useCart();
 
@@ -28,9 +29,12 @@ function CheckoutVerifyContent() {
 
     async function verify() {
       try {
-        const res = await fetch(
-          `/api/paystack/verify?reference=${encodeURIComponent(reference!)}&orderType=${orderType}`
-        );
+        const qs = new URLSearchParams({
+          reference: reference!,
+          orderType,
+        });
+        if (transactionId) qs.set("transaction_id", transactionId);
+        const res = await fetch(`/api/flutterwave/verify?${qs.toString()}`);
         const data = await res.json();
 
         if (!res.ok || !data.success) {
@@ -62,7 +66,7 @@ function CheckoutVerifyContent() {
               Confirming your payment…
             </h1>
             <p className="text-sm text-[#666662]">
-              Please wait while we verify your Paystack transaction.
+              Please wait while we verify your Flutterwave transaction.
             </p>
           </>
         )}

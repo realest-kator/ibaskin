@@ -98,7 +98,7 @@ export default function AccessReaderClient({
                     title={`${item.title} — Flipbook Reader`}
                     className="w-full h-full border-0"
                     allowFullScreen
-                    allow="clipboard-write"
+                    allow="autoplay; fullscreen; clipboard-write"
                   />
                 </div>
               </div>

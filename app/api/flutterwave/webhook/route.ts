@@ -2,14 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
 
-// ── Paystack Webhook Handler ──────────────────────────────────────────────────
-// POST /api/paystack/webhook
+// ── Flutterwave Webhook Handler ───────────────────────────────────────────────
+// POST /api/flutterwave/webhook
 //
-// Handles:  charge.success  (idempotent — works even if user closes browser)
-// Security: Verifies x-paystack-signature (HMAC-SHA512)
+// Handles:  charge.completed (idempotent)
+// Security: Verifies verif-hash header against FLUTTERWAVE_WEBHOOK_HASH
 // ─────────────────────────────────────────────────────────────────────────────
 
-const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY || "";
+const FLW_WEBHOOK_HASH = process.env.FLUTTERWAVE_WEBHOOK_HASH || "";
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
@@ -23,32 +23,25 @@ function generateAccessToken(): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const rawBody = await req.text();
-
-    // ── Verify Paystack Signature ─────────────────────────────────────────────
-    const signature = req.headers.get("x-paystack-signature");
-    const hash = crypto
-      .createHmac("sha512", PAYSTACK_SECRET)
-      .update(rawBody)
-      .digest("hex");
-
-    if (hash !== signature) {
+    const signature = req.headers.get("verif-hash");
+    if (!FLW_WEBHOOK_HASH || signature !== FLW_WEBHOOK_HASH) {
       return NextResponse.json(
-        { error: "Invalid signature." },
+        { error: "Invalid webhook signature." },
         { status: 401 }
       );
     }
 
-    const event = JSON.parse(rawBody);
+    const event = await req.json();
 
-    if (event.event === "charge.success") {
+    if (
+      event?.event === "charge.completed" &&
+      event?.data?.status === "successful" &&
+      String(event?.data?.currency || "").toUpperCase() === "USD"
+    ) {
       const data = event.data;
-      const reference: string = data.reference;
-      const paidAmountUsd = data.amount / 100;
-
+      const reference: string = data.tx_ref;
       const supabase = createSupabase();
 
-      // Try catalog order first
       const { data: order } = await supabase
         .from("ibaskin_orders")
         .select("*")
@@ -71,7 +64,6 @@ export async function POST(req: NextRequest) {
           .eq("paystack_reference", reference);
       }
 
-      // Try donation
       const { data: donation } = await supabase
         .from("ibaskin_donations")
         .select("*")
@@ -92,7 +84,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ received: true });
   } catch (err) {
-    console.error("Webhook error:", err);
+    console.error("Flutterwave webhook error:", err);
     return NextResponse.json(
       { error: "Webhook processing failed." },
       { status: 500 }

@@ -32,7 +32,7 @@ export default function FoundationGiveCard() {
 
     setLoading(true);
     try {
-      const res = await fetch("/api/paystack/initialize", {
+      const res = await fetch("/api/flutterwave/initialize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -46,13 +46,13 @@ export default function FoundationGiveCard() {
       });
       const data = await res.json();
       if (!res.ok || !data.authorizationUrl) {
-        setError(data.error || "Unable to start Paystack payment.");
+        setError(data.error || "Unable to start Flutterwave payment.");
         setLoading(false);
         return;
       }
       window.location.href = data.authorizationUrl;
     } catch {
-      setError("Network error while connecting to Paystack.");
+      setError("Network error while connecting to Flutterwave.");
       setLoading(false);
     }
   };
@@ -178,8 +178,8 @@ export default function FoundationGiveCard() {
         <Lock className="w-4 h-4" />
         <span>
           {loading
-            ? "Connecting to Paystack..."
-            : `Give $${Number.isFinite(effectiveAmount) && effectiveAmount > 0 ? effectiveAmount.toFixed(2) : "0.00"} USD via Paystack`}
+            ? "Connecting to Flutterwave..."
+            : `Give $${Number.isFinite(effectiveAmount) && effectiveAmount > 0 ? effectiveAmount.toFixed(2) : "0.00"} USD`}
         </span>
       </button>
     </form>

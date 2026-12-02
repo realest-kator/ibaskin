@@ -21,7 +21,7 @@ export default function CartDrawer() {
 
   if (!isOpen) return null;
 
-  const handlePaystackCheckout = async (e: React.FormEvent) => {
+  const handleFlutterwaveCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     if (!customerName.trim() || !customerEmail.trim()) {
@@ -31,7 +31,7 @@ export default function CartDrawer() {
 
     setLoading(true);
     try {
-      const res = await fetch("/api/paystack/initialize", {
+      const res = await fetch("/api/flutterwave/initialize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -154,7 +154,7 @@ export default function CartDrawer() {
         {/* Guest Checkout Form */}
         {items.length > 0 && (
           <form
-            onSubmit={handlePaystackCheckout}
+            onSubmit={handleFlutterwaveCheckout}
             className="px-6 py-5 border-t border-[#1d1e1c14] bg-[#f9f9f9] space-y-3"
           >
             <div className="flex items-center justify-between text-sm">

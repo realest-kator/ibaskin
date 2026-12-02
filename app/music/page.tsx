@@ -12,9 +12,11 @@ export const metadata = {
 
 export default async function MusicPage() {
   const releases = await getMusicReleases();
-  const spotifyUrl = "https://open.spotify.com/search/iBaskin%20Music";
+  const spotifyUrl =
+    "https://open.spotify.com/album/02gSYK32yU4cqp458iellG?si=Ef2oOabzQzmpj51zmnqm6g&utm_source=whatsapp";
   const appleMusicUrl = "https://music.apple.com/us/search?term=iBaskin%20Music";
-  const youtubeMusicUrl = "https://music.youtube.com/search?q=iBaskin+Music";
+  const youtubeMusicUrl =
+    "https://music.youtube.com/playlist?list=OLAK5uy_n_Wm6NlVBo79QhQFM6C20BNv4aQWHwGzA&si=VFS5R-BlzNDRAuOo&drli=1";
 
   return (
     <div className="bg-[#f9f9f9] text-[#1f1e1d] overflow-x-hidden">
@@ -50,10 +52,10 @@ export default async function MusicPage() {
             aria-label="Spotify"
             className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center hover:scale-105 transition-transform"
           >
-            <svg viewBox="0 0 50 50" className="w-12 h-12" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="25" cy="25" r="25" fill="#1DB954" />
+            <svg viewBox="0 0 24 24" className="w-12 h-12" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="12" fill="#1DB954" />
               <path
-                d="M34.5 22.3c-5.3-3.2-14-3.4-19-.9-.8.5-1 1.5-.6 2.3.4.8 1.5 1 2.3.6 4.2-2.5 11.3-2.3 15.7.7.7.4 1.6.2 2-.5.5-.7.2-1.7-.4-2.2zm-.3 4.9c-.4.6-1.2.8-1.8.4-4.4-2.7-11.1-3.5-16.3-1.9-.7.2-1.4-.2-1.6-.9-.2-.7.2-1.4.9-1.6 5.9-1.8 13.3-1 18.3 2.2.6.4.8 1.2.5 1.8zm-2.1 4.7c-.3.5-1 .7-1.5.4-3.9-2.4-8.7-2.9-14.4-1.6-.6.1-1.1-.3-1.3-.9-.1-.6.3-1.1.9-1.3 6.2-1.4 11.5-.8 15.9 1.9.5.4.7 1 .4 1.5z"
+                d="M17.9 10.9C14.7 9 9.35 8.8 6.3 9.75c-.5.15-1-.15-1.15-.6-.15-.5.15-1 .6-1.15 3.55-1.05 9.4-.85 13.1 1.35.45.25.6.85.35 1.3-.25.35-.85.5-1.3.25zm-.1 2.8c-.25.35-.7.5-1.05.25-2.7-1.65-6.8-2.15-9.95-1.15-.4.1-.85-.1-.95-.5-.1-.4.1-.85.5-.95 3.65-1.1 8.15-.55 11.25 1.35.3.15.45.65.2 1zm-1.2 2.75c-.2.3-.55.4-.85.2-2.35-1.45-5.3-1.75-8.8-.95-.35.1-.65-.15-.75-.45-.1-.35.15-.65.45-.75 3.8-.85 7.1-.5 9.7 1.1.35.15.4.55.25.85z"
                 fill="white"
               />
             </svg>

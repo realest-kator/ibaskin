@@ -3,8 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
 import { INITIAL_BOOKS, INITIAL_MAGAZINES } from "@/app/data/ibaskin";
 
-// ── Paystack USD Checkout Initialization ──────────────────────────────────────
-// POST /api/paystack/initialize
+// ── Flutterwave USD Checkout Initialization ───────────────────────────────────
+// POST /api/flutterwave/initialize
 //
 // Accepts two shapes:
 //   { orderType: "catalog", customerName, customerEmail, items: [...] }
@@ -13,9 +13,7 @@ import { INITIAL_BOOKS, INITIAL_MAGAZINES } from "@/app/data/ibaskin";
 // Returns: { authorizationUrl, reference }
 // ─────────────────────────────────────────────────────────────────────────────
 
-const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY || "";
-const PAYSTACK_CURRENCY = (process.env.PAYSTACK_CURRENCY || "NGN").toUpperCase() === "USD" ? "USD" : "NGN";
-const PAYSTACK_USD_TO_NGN_RATE = Number(process.env.PAYSTACK_USD_TO_NGN_RATE || "1600");
+const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY || "";
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
@@ -32,27 +30,26 @@ function createSupabase() {
 }
 
 function generateReference(): string {
-  return `ib_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
-}
-
-function paystackSubunits(usd: number): number {
-  if (PAYSTACK_CURRENCY === "USD") {
-    return Math.round(usd * 100);
-  }
-  const rate = Number.isFinite(PAYSTACK_USD_TO_NGN_RATE) && PAYSTACK_USD_TO_NGN_RATE > 0 ? PAYSTACK_USD_TO_NGN_RATE : 1600;
-  return Math.round(usd * rate * 100);
+  return `ib_flw_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
 }
 
 export async function POST(req: NextRequest) {
   try {
-    if (!PAYSTACK_SECRET) {
+    if (!FLW_SECRET) {
       return NextResponse.json(
-        { error: "Paystack is not configured on the server (missing PAYSTACK_SECRET_KEY)." },
+        {
+          error:
+            "Flutterwave is not configured on the server (missing FLUTTERWAVE_SECRET_KEY).",
+        },
         { status: 503 }
       );
     }
 
-    if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || SUPABASE_SERVICE_KEY.startsWith("your-")) {
+    if (
+      !SUPABASE_URL ||
+      !SUPABASE_SERVICE_KEY ||
+      SUPABASE_SERVICE_KEY.startsWith("your-")
+    ) {
       return NextResponse.json(
         { error: "Database is not configured on the server." },
         { status: 503 }
@@ -93,7 +90,6 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Resolve authoritative server-side prices from Supabase / seed catalog
       const supabase = createSupabase();
       const itemIds = items.map((i) => i.id);
       const { data: dbProducts } = await supabase
@@ -124,9 +120,10 @@ export async function POST(req: NextRequest) {
         };
       });
 
-      amountUsd = resolvedItems.reduce(
-        (sum, item) => sum + item.price_usd * item.quantity,
-        0
+      amountUsd = Number(
+        resolvedItems
+          .reduce((sum, item) => sum + item.price_usd * item.quantity, 0)
+          .toFixed(2)
       );
 
       if (!Number.isFinite(amountUsd) || amountUsd < 0.5) {
@@ -138,22 +135,23 @@ export async function POST(req: NextRequest) {
 
       metadata = {
         order_type: "catalog",
-        customer_name: customerName,
+        customer_name: customerName.trim(),
         items: resolvedItems,
       };
 
-      // Insert pending order into Supabase and abort if DB insert fails
-      const { error: insertError } = await supabase.from("ibaskin_orders").insert({
-        paystack_reference: reference,
-        order_type: "catalog",
-        customer_name: customerName.trim(),
-        customer_email: customerEmail.trim(),
-        amount_usd: amountUsd,
-        currency: "USD",
-        payment_status: "pending",
-        items: metadata.items,
-        created_at: new Date().toISOString(),
-      });
+      const { error: insertError } = await supabase
+        .from("ibaskin_orders")
+        .insert({
+          paystack_reference: reference,
+          order_type: "catalog",
+          customer_name: customerName.trim(),
+          customer_email: customerEmail.trim(),
+          amount_usd: amountUsd,
+          currency: "USD",
+          payment_status: "pending",
+          items: metadata.items,
+          created_at: new Date().toISOString(),
+        });
 
       if (insertError) {
         console.error("Supabase order insert error:", insertError);
@@ -166,7 +164,7 @@ export async function POST(req: NextRequest) {
     // ── Donation / Foundation gift ────────────────────────────────────────────
     } else if (orderType === "donation") {
       const { givingType, amountUsd: rawAmount, note } = body;
-      amountUsd = Number(rawAmount);
+      amountUsd = Number(Number(rawAmount).toFixed(2));
 
       if (!Number.isFinite(amountUsd) || amountUsd < 1) {
         return NextResponse.json(
@@ -178,22 +176,24 @@ export async function POST(req: NextRequest) {
       metadata = {
         order_type: "donation",
         giving_type: givingType || "one_time",
-        customer_name: customerName,
+        customer_name: customerName.trim(),
         note: note || "",
       };
 
       const supabase = createSupabase();
-      const { error: insertError } = await supabase.from("ibaskin_donations").insert({
-        paystack_reference: reference,
-        giving_type: givingType || "one_time",
-        donor_name: customerName.trim(),
-        donor_email: customerEmail.trim(),
-        amount_usd: amountUsd,
-        currency: "USD",
-        payment_status: "pending",
-        note: note?.trim() || null,
-        created_at: new Date().toISOString(),
-      });
+      const { error: insertError } = await supabase
+        .from("ibaskin_donations")
+        .insert({
+          paystack_reference: reference,
+          giving_type: givingType || "one_time",
+          donor_name: customerName.trim(),
+          donor_email: customerEmail.trim(),
+          amount_usd: amountUsd,
+          currency: "USD",
+          payment_status: "pending",
+          note: note?.trim() || null,
+          created_at: new Date().toISOString(),
+        });
 
       if (insertError) {
         console.error("Supabase donation insert error:", insertError);
@@ -202,7 +202,6 @@ export async function POST(req: NextRequest) {
           { status: 500 }
         );
       }
-
     } else {
       return NextResponse.json(
         { error: "Invalid orderType." },
@@ -210,60 +209,55 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ── Call Paystack initialize API ──────────────────────────────────────────
-    const chargeAmountSubunits = paystackSubunits(amountUsd);
-    const paystackRes = await fetch(
-      "https://api.paystack.co/transaction/initialize",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${PAYSTACK_SECRET}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+    // ── Call Flutterwave v3 Standard Payment API (USD) ────────────────────────
+    const flwRes = await fetch("https://api.flutterwave.com/v3/payments", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${FLW_SECRET}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        tx_ref: reference,
+        amount: amountUsd,
+        currency: "USD",
+        redirect_url: `${origin}/checkout/verify?reference=${encodeURIComponent(
+          reference
+        )}&orderType=${orderType}`,
+        customer: {
           email: customerEmail.trim(),
-          amount: chargeAmountSubunits,
-          currency: PAYSTACK_CURRENCY,
-          reference,
-          callback_url: `${origin}/checkout/verify?reference=${reference}&orderType=${orderType}`,
-          metadata: {
-            custom_fields: [
-              {
-                display_name: "Customer Name",
-                variable_name: "customer_name",
-                value: customerName.trim(),
-              },
-            ],
-            expected_charge_currency: PAYSTACK_CURRENCY,
-            expected_charge_subunit: chargeAmountSubunits,
-            usd_amount: amountUsd,
-            ...metadata,
-          },
-        }),
-      }
-    );
+          name: customerName.trim(),
+        },
+        customizations: {
+          title: "iBaskin Media",
+          description:
+            orderType === "donation"
+              ? "iBaskin Foundation Gift"
+              : "iBaskin Media Digital Order",
+        },
+        meta: metadata,
+      }),
+    });
 
-    const paystackData = await paystackRes.json();
+    const flwData = await flwRes.json();
 
-    if (!paystackData.status || !paystackData.data?.authorization_url) {
-      console.error("Paystack init error:", paystackData);
+    if (flwData.status !== "success" || !flwData.data?.link) {
+      console.error("Flutterwave init error:", flwData);
       return NextResponse.json(
         {
           error:
-            paystackData.message ||
-            "Failed to initialize Paystack transaction.",
+            flwData.message ||
+            "Failed to initialize Flutterwave USD transaction.",
         },
         { status: 502 }
       );
     }
 
     return NextResponse.json({
-      authorizationUrl: paystackData.data.authorization_url,
+      authorizationUrl: flwData.data.link,
       reference,
-      accessCode: paystackData.data.access_code,
     });
   } catch (err) {
-    console.error("Paystack initialize error:", err);
+    console.error("Flutterwave initialize error:", err);
     return NextResponse.json(
       { error: "Internal server error." },
       { status: 500 }

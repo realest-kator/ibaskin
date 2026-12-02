@@ -54,7 +54,16 @@ export async function getCatalogByCategory(
       .order("created_at", { ascending: false });
 
     if (error || !data || data.length === 0) return fallback;
-    return data.map(mapProductRow);
+    const mapped = data.map(mapProductRow);
+    if (category === "book") {
+      // Keep Between 20 & 30 last per client preference
+      return mapped.sort((a, b) => {
+        if (a.slug === "between-20-and-30") return 1;
+        if (b.slug === "between-20-and-30") return -1;
+        return 0;
+      });
+    }
+    return mapped;
   } catch {
     return fallback;
   }
@@ -69,17 +78,39 @@ export async function getMusicReleases(): Promise<MusicRelease[]> {
       .select("*")
       .eq("category", "music")
       .eq("active", true)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: true });
 
     if (error || !data || data.length === 0) return INITIAL_MUSIC;
-    return data.map((row) => ({
-      id: String(row.id),
-      title: String(row.title),
-      artist: row.subtitle ? String(row.subtitle) : "iBaskin Music",
-      coverImage: String(row.cover_image || ""),
-      streamingUrl: row.external_url ? String(row.external_url) : undefined,
-      priceUsd: row.price_usd ? Number(row.price_usd) : undefined,
-    }));
+    const seedById = new Map(INITIAL_MUSIC.map((m) => [m.id, m]));
+    const mapped: MusicRelease[] = data.map((row) => {
+      const id = String(row.id);
+      const seed = seedById.get(id);
+      const cover = String(row.cover_image || "");
+      return {
+        id,
+        title: String(row.title),
+        artist: row.subtitle ? String(row.subtitle) : seed?.artist || "iBaskin Music",
+        coverImage:
+          cover.includes("born-of-his-presence.png")
+            ? "/images/ibaskin/born-of-his-presence.jpg"
+            : cover || seed?.coverImage || "/images/ibaskin/born-of-his-presence.jpg",
+        audioPreviewUrl:
+          seed?.audioPreviewUrl ||
+          (row.download_file_url ? String(row.download_file_url) : undefined),
+        streamingUrl: row.external_url
+          ? String(row.external_url)
+          : seed?.streamingUrl,
+        priceUsd: row.price_usd ? Number(row.price_usd) : undefined,
+      };
+    });
+    // Ensure preview tracks from INITIAL_MUSIC are included if DB only had the album row
+    const existingIds = new Set(mapped.map((m) => m.id));
+    for (const seed of INITIAL_MUSIC) {
+      if (!existingIds.has(seed.id)) {
+        mapped.push(seed);
+      }
+    }
+    return mapped;
   } catch {
     return INITIAL_MUSIC;
   }
@@ -193,17 +224,23 @@ export async function getWhatsNewItems(limit = 6): Promise<WhatsNewItem[]> {
     if (error || !data || data.length === 0) {
       return INITIAL_WHATS_NEW.slice(0, limit);
     }
-    return data.map((row) => ({
-      id: String(row.id),
-      title: String(row.title),
-      tag: String(row.tag || "Update"),
-      summary: String(row.summary || ""),
-      date: String(row.date || ""),
-      image: row.image ? String(row.image) : undefined,
-      ctaLabel: row.cta_label ? String(row.cta_label) : undefined,
-      ctaHref: row.cta_href ? String(row.cta_href) : undefined,
-      pinned: Boolean(row.pinned),
-    }));
+    return data.map((row) => {
+      const img = row.image ? String(row.image) : undefined;
+      return {
+        id: String(row.id),
+        title: String(row.title),
+        tag: String(row.tag || "Update"),
+        summary: String(row.summary || ""),
+        date: String(row.date || ""),
+        image:
+          img && img.includes("born-of-his-presence.png")
+            ? "/images/ibaskin/born-of-his-presence.jpg"
+            : img,
+        ctaLabel: row.cta_label ? String(row.cta_label) : undefined,
+        ctaHref: row.cta_href ? String(row.cta_href) : undefined,
+        pinned: Boolean(row.pinned),
+      };
+    });
   } catch {
     return INITIAL_WHATS_NEW;
   }
