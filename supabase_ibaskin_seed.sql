@@ -204,6 +204,24 @@ VALUES
     '/audio/you-took-fear-away-cut.wav',
     NULL,
     NULL
+  ),
+  (
+    'music-4',
+    'bring-me-closer',
+    'Bring Me Closer',
+    'iBaskin Music · Born of his Presence',
+    'music',
+    'digital',
+    0,
+    true,
+    false,
+    '/images/ibaskin/born-of-his-presence.jpg',
+    'Preview track from Born of his Presence.',
+    NULL,
+    NULL,
+    '/audio/bring-me-closer-cut.wav',
+    NULL,
+    NULL
   )
 ON CONFLICT (slug) DO UPDATE SET
   title = EXCLUDED.title,

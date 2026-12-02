@@ -289,6 +289,14 @@ export const INITIAL_MUSIC: MusicRelease[] = [
     audioPreviewUrl: "/audio/you-took-fear-away-cut.wav",
     streamingUrl: "/music",
   },
+  {
+    id: "music-4",
+    title: "Bring Me Closer",
+    artist: "iBaskin Music · Born of his Presence",
+    coverImage: "/images/ibaskin/born-of-his-presence.jpg",
+    audioPreviewUrl: "/audio/bring-me-closer-cut.wav",
+    streamingUrl: "/music",
+  },
 ];
 
 export const INITIAL_WATCH: WatchVideo[] = [
