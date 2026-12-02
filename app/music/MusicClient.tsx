@@ -50,7 +50,7 @@ export default function MusicClient({
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
       {releases.map((track) => {
         const isPlaying = playingId === track.id;
         return (

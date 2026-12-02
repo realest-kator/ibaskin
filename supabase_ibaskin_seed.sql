@@ -150,30 +150,12 @@ VALUES
     'Issue 02'
   ),
 
-  -- Music: Born of his Presence + 3 Preview Tracks
-  (
-    'music-born-of-his-presence',
-    'born-of-his-presence',
-    'Born of his Presence',
-    'iBaskin Music · Full Album',
-    'music',
-    'digital',
-    0,
-    true,
-    false,
-    '/images/ibaskin/born-of-his-presence.jpg',
-    'Stream our latest worship album, Born of his Presence.',
-    NULL,
-    NULL,
-    '/audio/he-is-it-all-cut.wav',
-    NULL,
-    NULL
-  ),
+  -- Music: 3 Album Preview Tracks (Born of his Presence)
   (
     'music-1',
     'he-is-it-all',
     'He Is It All',
-    'iBaskin Music · Album Preview',
+    'iBaskin Music · Born of his Presence',
     'music',
     'digital',
     0,
@@ -191,7 +173,7 @@ VALUES
     'music-2',
     'thats-who-you-are',
     'That''s Who You Are',
-    'iBaskin Music · Album Preview',
+    'iBaskin Music · Born of his Presence',
     'music',
     'digital',
     0,
@@ -209,7 +191,7 @@ VALUES
     'music-3',
     'you-took-fear-away',
     'You Took Fear Away',
-    'iBaskin Music · Album Preview',
+    'iBaskin Music · Born of his Presence',
     'music',
     'digital',
     0,

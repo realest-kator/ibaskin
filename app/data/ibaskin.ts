@@ -266,18 +266,9 @@ export const INITIAL_MAGAZINES: CatalogItem[] = [
 
 export const INITIAL_MUSIC: MusicRelease[] = [
   {
-    id: "music-born-of-his-presence",
-    title: "Born of his Presence",
-    artist: "iBaskin Music · Full Album",
-    coverImage: "/images/ibaskin/born-of-his-presence.jpg",
-    audioPreviewUrl: "/audio/he-is-it-all-cut.wav",
-    streamingUrl: "/music",
-    priceUsd: 0,
-  },
-  {
     id: "music-1",
     title: "He Is It All",
-    artist: "iBaskin Music · Album Preview",
+    artist: "iBaskin Music · Born of his Presence",
     coverImage: "/images/ibaskin/born-of-his-presence.jpg",
     audioPreviewUrl: "/audio/he-is-it-all-cut.wav",
     streamingUrl: "/music",
@@ -285,7 +276,7 @@ export const INITIAL_MUSIC: MusicRelease[] = [
   {
     id: "music-2",
     title: "That's Who You Are",
-    artist: "iBaskin Music · Album Preview",
+    artist: "iBaskin Music · Born of his Presence",
     coverImage: "/images/ibaskin/born-of-his-presence.jpg",
     audioPreviewUrl: "/audio/that-s-who-you-are-cut.wav",
     streamingUrl: "/music",
@@ -293,7 +284,7 @@ export const INITIAL_MUSIC: MusicRelease[] = [
   {
     id: "music-3",
     title: "You Took Fear Away",
-    artist: "iBaskin Music · Album Preview",
+    artist: "iBaskin Music · Born of his Presence",
     coverImage: "/images/ibaskin/born-of-his-presence.jpg",
     audioPreviewUrl: "/audio/you-took-fear-away-cut.wav",
     streamingUrl: "/music",

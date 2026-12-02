@@ -82,7 +82,9 @@ export async function getMusicReleases(): Promise<MusicRelease[]> {
 
     if (error || !data || data.length === 0) return INITIAL_MUSIC;
     const seedById = new Map(INITIAL_MUSIC.map((m) => [m.id, m]));
-    const mapped: MusicRelease[] = data.map((row) => {
+    const mapped: MusicRelease[] = data
+      .filter((row) => String(row.id) !== "music-born-of-his-presence")
+      .map((row) => {
       const id = String(row.id);
       const seed = seedById.get(id);
       const cover = String(row.cover_image || "");
