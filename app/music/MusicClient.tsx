@@ -14,7 +14,9 @@ export default function MusicClient({
   fallbackStreamingUrl: string;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [pausedByScrollId, setPausedByScrollId] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -25,15 +27,53 @@ export default function MusicClient({
     };
   }, []);
 
+  // Auto-pause when the active track scrolls out of view; auto-resume when back in view
+  useEffect(() => {
+    const activeId = playingId || pausedByScrollId;
+    if (!activeId) return;
+    const el = cardRefs.current[activeId];
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting && playingId === activeId && audioRef.current) {
+          audioRef.current.pause();
+          setPausedByScrollId(activeId);
+          setPlayingId(null);
+        } else if (entry.isIntersecting && pausedByScrollId === activeId && audioRef.current) {
+          audioRef.current
+            .play()
+            .then(() => {
+              setPlayingId(activeId);
+              setPausedByScrollId(null);
+            })
+            .catch(() => setPausedByScrollId(null));
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [playingId, pausedByScrollId]);
+
   const togglePreview = (track: MusicRelease) => {
     const previewUrl =
       track.audioPreviewUrl ||
       releases.find((r) => r.audioPreviewUrl)?.audioPreviewUrl;
     if (!previewUrl) return;
 
+    setPausedByScrollId(null);
+
     if (playingId === track.id && audioRef.current) {
       audioRef.current.pause();
       setPlayingId(null);
+      return;
+    }
+
+    if (audioRef.current && pausedByScrollId === track.id) {
+      audioRef.current.play().catch(() => setPlayingId(null));
+      setPlayingId(track.id);
       return;
     }
 
@@ -43,8 +83,14 @@ export default function MusicClient({
 
     const audio = new Audio(previewUrl);
     audioRef.current = audio;
-    audio.onended = () => setPlayingId(null);
-    audio.onerror = () => setPlayingId(null);
+    audio.onended = () => {
+      setPlayingId(null);
+      setPausedByScrollId(null);
+    };
+    audio.onerror = () => {
+      setPlayingId(null);
+      setPausedByScrollId(null);
+    };
     audio.play().catch(() => setPlayingId(null));
     setPlayingId(track.id);
   };
@@ -54,7 +100,13 @@ export default function MusicClient({
       {releases.map((track) => {
         const isPlaying = playingId === track.id;
         return (
-          <article key={track.id} className="flex flex-col">
+          <article
+            key={track.id}
+            ref={(el) => {
+              cardRefs.current[track.id] = el;
+            }}
+            className="flex flex-col"
+          >
             <div className="relative aspect-square overflow-hidden bg-[#1f1e1d] rounded-[4px]">
               <img
                 src={track.coverImage}
