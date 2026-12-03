@@ -2,7 +2,7 @@ import { brand } from "@/lib/brand";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const FROM_EMAIL =
-  process.env.RESEND_FROM_EMAIL || `${brand.name} <no-reply@ibaskin.media>`;
+  process.env.RESEND_FROM_EMAIL || `${brand.name} <no-reply@mail.ibaskin.online>`;
 const SUPPORT_EMAIL =
   process.env.RESEND_REPLY_TO_EMAIL || brand.email;
 
@@ -112,7 +112,7 @@ export async function sendOrderReceiptEmail(params: {
   `;
 
   try {
-    await fetch("https://api.resend.com/emails", {
+    const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${RESEND_API_KEY}`,
@@ -126,6 +126,9 @@ export async function sendOrderReceiptEmail(params: {
         html,
       }),
     });
+    if (!res.ok) {
+      console.error("Resend order receipt failed:", res.status, await res.text());
+    }
   } catch (err) {
     console.error("Resend order receipt error:", err);
   }
@@ -170,7 +173,7 @@ export async function sendDonationReceiptEmail(params: {
   `;
 
   try {
-    await fetch("https://api.resend.com/emails", {
+    const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${RESEND_API_KEY}`,
@@ -184,6 +187,9 @@ export async function sendDonationReceiptEmail(params: {
         html,
       }),
     });
+    if (!res.ok) {
+      console.error("Resend donation receipt failed:", res.status, await res.text());
+    }
   } catch (err) {
     console.error("Resend donation receipt error:", err);
   }
