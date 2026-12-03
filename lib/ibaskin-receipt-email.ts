@@ -14,12 +14,12 @@ const EMAIL_LOGO_URL = `${PUBLIC_SITE_URL}/email-logo.png`;
 
 function renderEmailHeader(label: string): string {
   return `
-    <table role="presentation" style="border-collapse: collapse; margin-bottom: 14px;">
+    <table role="presentation" style="width: 100%; border-collapse: collapse; margin-bottom: 18px; border-bottom: 1px solid #eceae4; padding-bottom: 14px;">
       <tr>
-        <td style="vertical-align: middle; padding-right: 10px;">
-          <img src="${EMAIL_LOGO_URL}" alt="${escapeHtml(brand.name)}" width="36" height="36" style="display: block; width: 36px; height: 36px; border-radius: 9999px; border: 0;" />
+        <td style="vertical-align: middle; width: 56px; padding-right: 14px; padding-bottom: 14px;">
+          <img src="${EMAIL_LOGO_URL}" alt="${escapeHtml(brand.name)}" width="56" height="56" style="display: block; width: 56px; height: 56px; border-radius: 9999px; border: 0;" />
         </td>
-        <td style="vertical-align: middle; font-family: sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: #0d503f;">
+        <td style="vertical-align: middle; padding-bottom: 14px; font-family: sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.03em; color: #0d503f;">
           ${escapeHtml(label)}
         </td>
       </tr>
