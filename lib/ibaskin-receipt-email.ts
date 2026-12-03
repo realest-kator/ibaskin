@@ -103,7 +103,7 @@ export async function sendOrderReceiptEmail(params: {
 
   const html = `
     <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1f1e1d; background: #ffffff; border: 1px solid #e5e3dc; padding: 32px 28px;">
-      <div style="font-family: sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #0d503f; margin-bottom: 8px;">
+      <div style="font-family: sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #0d503f; margin-bottom: 8px;">
         ${escapeHtml(brand.name)} · Payment Receipt
       </div>
       <h2 style="font-size: 24px; margin: 0 0 8px 0; font-weight: 600;">Thank you for your order${params.customerName ? `, ${escapeHtml(params.customerName)}` : ""}.</h2>
@@ -171,7 +171,7 @@ export async function sendDonationReceiptEmail(params: {
 
   const html = `
     <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1f1e1d; background: #ffffff; border: 1px solid #e5e3dc; padding: 32px 28px;">
-      <div style="font-family: sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #0d503f; margin-bottom: 8px;">
+      <div style="font-family: sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #0d503f; margin-bottom: 8px;">
         iBaskin Foundation · Gift Receipt
       </div>
       <h2 style="font-size: 24px; margin: 0 0 8px 0; font-weight: 600;">Thank you for your gift${params.donorName ? `, ${escapeHtml(params.donorName)}` : ""}.</h2>
