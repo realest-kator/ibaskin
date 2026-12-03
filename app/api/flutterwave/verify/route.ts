@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
+import {
+  sendOrderReceiptEmail,
+  sendDonationReceiptEmail,
+} from "@/lib/ibaskin-receipt-email";
 
 // ── Flutterwave USD Transaction Verification ──────────────────────────────────
 // GET /api/flutterwave/verify?reference=ib_flw_xxx&transaction_id=12345&orderType=catalog|donation
@@ -9,9 +13,6 @@ import crypto from "crypto";
 const FLW_SECRET = process.env.FLUTTERWAVE_SECRET_KEY || "";
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
-const FROM_EMAIL =
-  process.env.RESEND_FROM_EMAIL || "iBaskin Media <no-reply@ibaskin.media>";
 
 function getOrigin(req: NextRequest): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL;
@@ -136,13 +137,15 @@ export async function GET(req: NextRequest) {
         Date.now() + 365 * 24 * 60 * 60 * 1000
       ).toISOString();
 
+      const paidAt = new Date().toISOString();
+
       const { error: updateErr } = await supabase
         .from("ibaskin_orders")
         .update({
           payment_status: "paid",
           access_token: accessToken,
           access_expires_at: expiresAt,
-          paid_at: new Date().toISOString(),
+          paid_at: paidAt,
           paystack_response: txData,
         })
         .eq("paystack_reference", reference);
@@ -155,40 +158,17 @@ export async function GET(req: NextRequest) {
         );
       }
 
-      if (RESEND_API_KEY && customerEmail) {
-        try {
-          const accessUrl = `${getOrigin(req)}/access/${accessToken}`;
-          await fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${RESEND_API_KEY}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              from: FROM_EMAIL,
-              to: [customerEmail],
-              subject: `Your iBaskin Order: Read Online and Download`,
-              html: `
-              <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1f1e1d;">
-                <h2 style="font-size: 24px; margin-bottom: 8px;">Thank you for your order.</h2>
-                <p style="color: #666662; margin-bottom: 20px;">
-                  Payment of <strong>$${paidAmountUsd.toFixed(2)} USD</strong> confirmed via Flutterwave.
-                </p>
-                <p style="margin-bottom: 8px;">Click the link below to access your purchase — read online or download:</p>
-                <a href="${accessUrl}" style="display: inline-block; padding: 12px 24px; background: #0d503f; color: white; text-decoration: none; font-family: sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 20px;">
-                  Open My Library
-                </a>
-                <p style="font-size: 12px; color: #757575;">
-                  Save this email — your personal access link is <a href="${accessUrl}">${accessUrl}</a>.
-                  No account needed to return anytime.
-                </p>
-              </div>
-            `,
-            }),
-          });
-        } catch (emailErr) {
-          console.error("Resend order email error:", emailErr);
-        }
+      const recipientEmail = customerEmail || order.customer_email || "";
+      if (recipientEmail) {
+        await sendOrderReceiptEmail({
+          to: recipientEmail,
+          customerName: order.customer_name || undefined,
+          reference,
+          amountUsd: paidAmountUsd,
+          items: order.items || [],
+          accessUrl: `${getOrigin(req)}/access/${accessToken}`,
+          paidAt,
+        });
       }
 
       return NextResponse.json({ success: true, accessToken });
@@ -219,11 +199,13 @@ export async function GET(req: NextRequest) {
         );
       }
 
+      const paidAt = new Date().toISOString();
+
       const { error: donUpdateErr } = await supabase
         .from("ibaskin_donations")
         .update({
           payment_status: "paid",
-          paid_at: new Date().toISOString(),
+          paid_at: paidAt,
           paystack_response: txData,
         })
         .eq("paystack_reference", reference);
@@ -236,41 +218,16 @@ export async function GET(req: NextRequest) {
         );
       }
 
-      if (RESEND_API_KEY && customerEmail) {
-        try {
-          await fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${RESEND_API_KEY}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              from: FROM_EMAIL,
-              to: [customerEmail],
-              subject: `iBaskin Foundation — Gift Receipt`,
-              html: `
-              <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1f1e1d;">
-                <h2 style="font-size: 24px; margin-bottom: 8px;">Thank you for your gift.</h2>
-                <p style="color: #666662;">
-                  Your ${
-                    donation.giving_type === "partner"
-                      ? "partnership gift"
-                      : "one-time gift"
-                  } of <strong>$${paidAmountUsd.toFixed(
-                2
-              )} USD</strong> has been received by the iBaskin Foundation.
-                </p>
-                <p style="margin-top: 16px; font-size: 14px; color: #666662;">
-                  Your generosity supports The Listening Ear (free faith-based counseling) and ongoing outreach.
-                  Thank you for partnering with us.
-                </p>
-              </div>
-            `,
-            }),
-          });
-        } catch (emailErr) {
-          console.error("Resend donation email error:", emailErr);
-        }
+      const recipientEmail = customerEmail || donation.donor_email || "";
+      if (recipientEmail) {
+        await sendDonationReceiptEmail({
+          to: recipientEmail,
+          donorName: donation.donor_name || undefined,
+          givingType: donation.giving_type || undefined,
+          reference,
+          amountUsd: paidAmountUsd,
+          paidAt,
+        });
       }
 
       return NextResponse.json({ success: true });
