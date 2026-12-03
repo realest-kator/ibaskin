@@ -156,18 +156,19 @@ export async function GET(req: NextRequest) {
       }
 
       if (RESEND_API_KEY && customerEmail) {
-        const accessUrl = `${getOrigin(req)}/access/${accessToken}`;
-        await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${RESEND_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            from: FROM_EMAIL,
-            to: [customerEmail],
-            subject: `Your iBaskin Order: Read Online and Download`,
-            html: `
+        try {
+          const accessUrl = `${getOrigin(req)}/access/${accessToken}`;
+          await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${RESEND_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              from: FROM_EMAIL,
+              to: [customerEmail],
+              subject: `Your iBaskin Order: Read Online and Download`,
+              html: `
               <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1f1e1d;">
                 <h2 style="font-size: 24px; margin-bottom: 8px;">Thank you for your order.</h2>
                 <p style="color: #666662; margin-bottom: 20px;">
@@ -183,8 +184,11 @@ export async function GET(req: NextRequest) {
                 </p>
               </div>
             `,
-          }),
-        });
+            }),
+          });
+        } catch (emailErr) {
+          console.error("Resend order email error:", emailErr);
+        }
       }
 
       return NextResponse.json({ success: true, accessToken });
@@ -233,17 +237,18 @@ export async function GET(req: NextRequest) {
       }
 
       if (RESEND_API_KEY && customerEmail) {
-        await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${RESEND_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            from: FROM_EMAIL,
-            to: [customerEmail],
-            subject: `iBaskin Foundation — Gift Receipt`,
-            html: `
+        try {
+          await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${RESEND_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              from: FROM_EMAIL,
+              to: [customerEmail],
+              subject: `iBaskin Foundation — Gift Receipt`,
+              html: `
               <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1f1e1d;">
                 <h2 style="font-size: 24px; margin-bottom: 8px;">Thank you for your gift.</h2>
                 <p style="color: #666662;">
@@ -252,8 +257,8 @@ export async function GET(req: NextRequest) {
                       ? "partnership gift"
                       : "one-time gift"
                   } of <strong>$${paidAmountUsd.toFixed(
-              2
-            )} USD</strong> has been received by the iBaskin Foundation.
+                2
+              )} USD</strong> has been received by the iBaskin Foundation.
                 </p>
                 <p style="margin-top: 16px; font-size: 14px; color: #666662;">
                   Your generosity supports The Listening Ear (free faith-based counseling) and ongoing outreach.
@@ -261,8 +266,11 @@ export async function GET(req: NextRequest) {
                 </p>
               </div>
             `,
-          }),
-        });
+            }),
+          });
+        } catch (emailErr) {
+          console.error("Resend donation email error:", emailErr);
+        }
       }
 
       return NextResponse.json({ success: true });
