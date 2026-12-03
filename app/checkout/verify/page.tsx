@@ -34,6 +34,14 @@ function CheckoutVerifyContent() {
       return;
     }
 
+    if (flwStatus === "failed" && !transactionId) {
+      setStatus("error");
+      setError(
+        "The payment could not be completed on Flutterwave (the selected payment method may be unavailable or declined). Please try again with a card."
+      );
+      return;
+    }
+
     async function verify() {
       try {
         const qs = new URLSearchParams({
@@ -134,12 +142,20 @@ function CheckoutVerifyContent() {
               </a>{" "}
               with your Flutterwave reference: <strong>{reference}</strong>
             </p>
-            <Link
-              href="/"
-              className="inline-block text-sm text-[#0d503f] hover:underline underline-offset-4"
-            >
-              Return Home
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
+              <Link
+                href={orderType === "donation" ? "/support" : "/checkout"}
+                className="inline-block px-5 py-2.5 bg-[#0d503f] hover:bg-[#0d4c3b] text-white text-sm font-medium transition-colors"
+              >
+                Try Another Method
+              </Link>
+              <Link
+                href="/"
+                className="inline-block text-sm text-[#0d503f] hover:underline underline-offset-4"
+              >
+                Return Home
+              </Link>
+            </div>
           </>
         )}
       </div>

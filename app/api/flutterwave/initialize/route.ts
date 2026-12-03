@@ -220,6 +220,7 @@ export async function POST(req: NextRequest) {
         tx_ref: reference,
         amount: amountUsd,
         currency: "USD",
+        payment_options: "card, applepay, googlepay",
         redirect_url: `${origin}/checkout/verify?reference=${encodeURIComponent(
           reference
         )}&orderType=${orderType}`,
