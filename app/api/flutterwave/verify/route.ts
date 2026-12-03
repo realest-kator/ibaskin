@@ -158,7 +158,7 @@ export async function GET(req: NextRequest) {
         );
       }
 
-      const recipientEmail = customerEmail || order.customer_email || "";
+      const recipientEmail = order.customer_email || customerEmail || "";
       if (recipientEmail) {
         await sendOrderReceiptEmail({
           to: recipientEmail,
@@ -218,7 +218,7 @@ export async function GET(req: NextRequest) {
         );
       }
 
-      const recipientEmail = customerEmail || donation.donor_email || "";
+      const recipientEmail = donation.donor_email || customerEmail || "";
       if (recipientEmail) {
         await sendDonationReceiptEmail({
           to: recipientEmail,

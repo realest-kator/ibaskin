@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
           .eq("paystack_reference", reference);
 
         const recipientEmail =
-          data?.customer?.email || order.customer_email || "";
+          order.customer_email || data?.customer?.email || "";
         if (!updateErr && recipientEmail) {
           await sendOrderReceiptEmail({
             to: recipientEmail,
@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
           .eq("paystack_reference", reference);
 
         const recipientEmail =
-          data?.customer?.email || donation.donor_email || "";
+          donation.donor_email || data?.customer?.email || "";
         if (!donErr && recipientEmail) {
           await sendDonationReceiptEmail({
             to: recipientEmail,
