@@ -11,6 +11,7 @@ function CheckoutVerifyContent() {
   const params = useSearchParams();
   const reference = params.get("reference") || params.get("tx_ref");
   const transactionId = params.get("transaction_id");
+  const flwStatus = params.get("status");
   const orderType = params.get("orderType") || "catalog";
   const { clearCart } = useCart();
 
@@ -24,6 +25,12 @@ function CheckoutVerifyContent() {
     if (!reference) {
       setStatus("error");
       setError("No payment reference found.");
+      return;
+    }
+
+    if (flwStatus === "cancelled") {
+      setStatus("error");
+      setError("Payment was cancelled before completion.");
       return;
     }
 
@@ -54,7 +61,7 @@ function CheckoutVerifyContent() {
 
     verify();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reference, orderType]);
+  }, [reference, transactionId, flwStatus, orderType]);
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-5 py-20">
@@ -125,7 +132,7 @@ function CheckoutVerifyContent() {
               >
                 {brand.email}
               </a>{" "}
-              with your Paystack reference: <strong>{reference}</strong>
+              with your Flutterwave reference: <strong>{reference}</strong>
             </p>
             <Link
               href="/"

@@ -69,21 +69,29 @@ export async function GET(req: NextRequest) {
     });
 
     const flwData = await flwRes.json();
+    const txData = Array.isArray(flwData.data) ? flwData.data[0] : flwData.data;
+    const txStatus = String(txData?.status || "").toLowerCase();
 
     if (
       flwData.status !== "success" ||
-      flwData.data?.status !== "successful" ||
-      flwData.data?.tx_ref !== reference
+      (txStatus !== "successful" && txStatus !== "completed") ||
+      txData?.tx_ref !== reference
     ) {
       return NextResponse.json(
-        { success: false, error: "Payment not confirmed by Flutterwave." },
+        {
+          success: false,
+          error:
+            txData?.processor_response ||
+            flwData.message ||
+            "Payment not confirmed by Flutterwave.",
+        },
         { status: 402 }
       );
     }
 
-    const paidAmountUsd = Number(flwData.data.amount || 0);
-    const paidCurrency = String(flwData.data.currency || "").toUpperCase();
-    const customerEmail: string = flwData.data.customer?.email || "";
+    const paidAmountUsd = Number(txData.amount || 0);
+    const paidCurrency = String(txData.currency || "").toUpperCase();
+    const customerEmail: string = txData.customer?.email || "";
 
     if (paidCurrency !== "USD") {
       return NextResponse.json(
@@ -128,16 +136,24 @@ export async function GET(req: NextRequest) {
         Date.now() + 365 * 24 * 60 * 60 * 1000
       ).toISOString();
 
-      await supabase
+      const { error: updateErr } = await supabase
         .from("ibaskin_orders")
         .update({
           payment_status: "paid",
           access_token: accessToken,
           access_expires_at: expiresAt,
           paid_at: new Date().toISOString(),
-          paystack_response: flwData.data,
+          paystack_response: txData,
         })
         .eq("paystack_reference", reference);
+
+      if (updateErr) {
+        console.error("Supabase order update error:", updateErr);
+        return NextResponse.json(
+          { error: "Could not finalize order access. Please contact support." },
+          { status: 500 }
+        );
+      }
 
       if (RESEND_API_KEY && customerEmail) {
         const accessUrl = `${getOrigin(req)}/access/${accessToken}`;
@@ -199,14 +215,22 @@ export async function GET(req: NextRequest) {
         );
       }
 
-      await supabase
+      const { error: donUpdateErr } = await supabase
         .from("ibaskin_donations")
         .update({
           payment_status: "paid",
           paid_at: new Date().toISOString(),
-          paystack_response: flwData.data,
+          paystack_response: txData,
         })
         .eq("paystack_reference", reference);
+
+      if (donUpdateErr) {
+        console.error("Supabase donation update error:", donUpdateErr);
+        return NextResponse.json(
+          { error: "Could not record confirmed donation." },
+          { status: 500 }
+        );
+      }
 
       if (RESEND_API_KEY && customerEmail) {
         await fetch("https://api.resend.com/emails", {
