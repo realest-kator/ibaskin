@@ -136,7 +136,8 @@ export async function POST(req: NextRequest) {
       metadata = {
         order_type: "catalog",
         customer_name: customerName.trim(),
-        items: resolvedItems,
+        item_ids: resolvedItems.map((i) => i.id).join(","),
+        item_count: String(resolvedItems.length),
       };
 
       const { error: insertError } = await supabase
@@ -149,7 +150,7 @@ export async function POST(req: NextRequest) {
           amount_usd: amountUsd,
           currency: "USD",
           payment_status: "pending",
-          items: metadata.items,
+          items: resolvedItems,
           created_at: new Date().toISOString(),
         });
 
@@ -175,9 +176,9 @@ export async function POST(req: NextRequest) {
 
       metadata = {
         order_type: "donation",
-        giving_type: givingType || "one_time",
+        giving_type: String(givingType || "one_time"),
         customer_name: customerName.trim(),
-        note: note || "",
+        ...(note ? { note: String(note).slice(0, 200) } : {}),
       };
 
       const supabase = createSupabase();
