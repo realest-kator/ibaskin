@@ -34,6 +34,43 @@ function formatReceiptDate(iso?: string): string {
   }
 }
 
+async function postResendEmail(payload: {
+  to: string;
+  subject: string;
+  html: string;
+  label: string;
+}): Promise<void> {
+  if (!RESEND_API_KEY || !payload.to) return;
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: FROM_EMAIL,
+          reply_to: SUPPORT_EMAIL,
+          to: [payload.to],
+          subject: payload.subject,
+          html: payload.html,
+        }),
+      });
+      if (res.ok) return;
+      console.error(`Resend ${payload.label} failed:`, res.status, await res.text());
+      return;
+    } catch (err) {
+      if (attempt === 1) {
+        await new Promise((r) => setTimeout(r, 800));
+        continue;
+      }
+      console.error(`Resend ${payload.label} error:`, err);
+    }
+  }
+}
+
 export async function sendOrderReceiptEmail(params: {
   to: string;
   customerName?: string;
@@ -111,27 +148,12 @@ export async function sendOrderReceiptEmail(params: {
     </div>
   `;
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: FROM_EMAIL,
-        reply_to: SUPPORT_EMAIL,
-        to: [params.to],
-        subject: `Your ${brand.name} Receipt & Library Access`,
-        html,
-      }),
-    });
-    if (!res.ok) {
-      console.error("Resend order receipt failed:", res.status, await res.text());
-    }
-  } catch (err) {
-    console.error("Resend order receipt error:", err);
-  }
+  await postResendEmail({
+    to: params.to,
+    subject: `Your ${brand.name} Receipt & Library Access`,
+    html,
+    label: "order receipt",
+  });
 }
 
 export async function sendDonationReceiptEmail(params: {
@@ -172,25 +194,10 @@ export async function sendDonationReceiptEmail(params: {
     </div>
   `;
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: FROM_EMAIL,
-        reply_to: SUPPORT_EMAIL,
-        to: [params.to],
-        subject: `iBaskin Foundation — Gift Receipt`,
-        html,
-      }),
-    });
-    if (!res.ok) {
-      console.error("Resend donation receipt failed:", res.status, await res.text());
-    }
-  } catch (err) {
-    console.error("Resend donation receipt error:", err);
-  }
+  await postResendEmail({
+    to: params.to,
+    subject: `iBaskin Foundation — Gift Receipt`,
+    html,
+    label: "donation receipt",
+  });
 }
