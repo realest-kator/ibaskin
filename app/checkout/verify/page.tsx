@@ -28,16 +28,24 @@ function CheckoutVerifyContent() {
       return;
     }
 
-    if (flwStatus === "cancelled") {
+    const normalizedFlwStatus = (flwStatus || "").toLowerCase();
+
+    if (normalizedFlwStatus === "cancelled") {
       setStatus("error");
-      setError("Payment was cancelled before completion.");
+      setError(
+        "Payment was cancelled before completion. Please try again with Google Pay, Apple Pay, Card, or another available payment option."
+      );
       return;
     }
 
-    if (flwStatus === "failed" && !transactionId) {
+    if (
+      normalizedFlwStatus === "failed" ||
+      normalizedFlwStatus === "error" ||
+      normalizedFlwStatus === "declined"
+    ) {
       setStatus("error");
       setError(
-        "The payment could not be completed on Flutterwave (the selected payment method may be unavailable or declined). Please try again with a card."
+        "The payment could not be completed. Please try again with Google Pay, Apple Pay, Card, or another available payment option."
       );
       return;
     }
@@ -129,7 +137,11 @@ function CheckoutVerifyContent() {
           <>
             <AlertCircle className="w-10 h-10 text-[#d44c0c] mx-auto" />
             <h1 className="font-display text-2xl font-semibold text-[#1f1e1d]">
-              Verification failed
+              {["cancelled", "failed", "error", "declined"].includes(
+                (flwStatus || "").toLowerCase()
+              )
+                ? "Payment not completed"
+                : "Verification failed"}
             </h1>
             <p className="text-sm text-[#666662] leading-relaxed">{error}</p>
             <p className="text-xs text-[#757575]">
