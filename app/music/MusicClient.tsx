@@ -16,7 +16,6 @@ export default function MusicClient({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
   const [playingId, setPlayingId] = useState<string | null>(null);
-  const [pausedByScrollId, setPausedByScrollId] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -27,27 +26,18 @@ export default function MusicClient({
     };
   }, []);
 
-  // Auto-pause when the active track scrolls out of view; auto-resume when back in view
+  // Stop the active track when it scrolls out of view; only resumes when the user clicks Play again
   useEffect(() => {
-    const activeId = playingId || pausedByScrollId;
-    if (!activeId) return;
-    const el = cardRefs.current[activeId];
+    if (!playingId) return;
+    const el = cardRefs.current[playingId];
     if (!el || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting && playingId === activeId && audioRef.current) {
+        if (!entry.isIntersecting && audioRef.current) {
           audioRef.current.pause();
-          setPausedByScrollId(activeId);
+          audioRef.current.currentTime = 0;
           setPlayingId(null);
-        } else if (entry.isIntersecting && pausedByScrollId === activeId && audioRef.current) {
-          audioRef.current
-            .play()
-            .then(() => {
-              setPlayingId(activeId);
-              setPausedByScrollId(null);
-            })
-            .catch(() => setPausedByScrollId(null));
         }
       },
       { threshold: 0.15 }
@@ -55,7 +45,7 @@ export default function MusicClient({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [playingId, pausedByScrollId]);
+  }, [playingId]);
 
   const togglePreview = (track: MusicRelease) => {
     const previewUrl =
@@ -63,17 +53,9 @@ export default function MusicClient({
       releases.find((r) => r.audioPreviewUrl)?.audioPreviewUrl;
     if (!previewUrl) return;
 
-    setPausedByScrollId(null);
-
     if (playingId === track.id && audioRef.current) {
       audioRef.current.pause();
       setPlayingId(null);
-      return;
-    }
-
-    if (audioRef.current && pausedByScrollId === track.id) {
-      audioRef.current.play().catch(() => setPlayingId(null));
-      setPlayingId(track.id);
       return;
     }
 
@@ -85,11 +67,9 @@ export default function MusicClient({
     audioRef.current = audio;
     audio.onended = () => {
       setPlayingId(null);
-      setPausedByScrollId(null);
     };
     audio.onerror = () => {
       setPlayingId(null);
-      setPausedByScrollId(null);
     };
     audio.play().catch(() => setPlayingId(null));
     setPlayingId(track.id);
