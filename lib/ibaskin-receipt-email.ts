@@ -5,6 +5,27 @@ const FROM_EMAIL =
   process.env.RESEND_FROM_EMAIL || `${brand.name} <no-reply@mail.ibaskin.online>`;
 const SUPPORT_EMAIL =
   process.env.RESEND_REPLY_TO_EMAIL || brand.email;
+const PUBLIC_SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL &&
+  !process.env.NEXT_PUBLIC_SITE_URL.includes("localhost")
+    ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")
+    : "https://ibaskin.online";
+const EMAIL_LOGO_URL = `${PUBLIC_SITE_URL}/email-logo.png`;
+
+function renderEmailHeader(label: string): string {
+  return `
+    <table role="presentation" style="border-collapse: collapse; margin-bottom: 14px;">
+      <tr>
+        <td style="vertical-align: middle; padding-right: 10px;">
+          <img src="${EMAIL_LOGO_URL}" alt="${escapeHtml(brand.name)}" width="36" height="36" style="display: block; width: 36px; height: 36px; border-radius: 9999px; border: 0;" />
+        </td>
+        <td style="vertical-align: middle; font-family: sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: #0d503f;">
+          ${escapeHtml(label)}
+        </td>
+      </tr>
+    </table>
+  `;
+}
 
 export interface ReceiptOrderItem {
   id?: string;
@@ -103,9 +124,7 @@ export async function sendOrderReceiptEmail(params: {
 
   const html = `
     <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1f1e1d; background: #ffffff; border: 1px solid #e5e3dc; padding: 32px 28px;">
-      <div style="font-family: sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #0d503f; margin-bottom: 8px;">
-        ${escapeHtml(brand.name)} · Payment Receipt
-      </div>
+      ${renderEmailHeader(`${brand.name} · Payment Receipt`)}
       <h2 style="font-size: 24px; margin: 0 0 8px 0; font-weight: 600;">Thank you for your order${params.customerName ? `, ${escapeHtml(params.customerName)}` : ""}.</h2>
       <p style="font-family: sans-serif; font-size: 14px; color: #666662; margin: 0 0 22px 0; line-height: 1.5;">
         Your payment of <strong>$${params.amountUsd.toFixed(2)} USD</strong> has been confirmed.
@@ -171,9 +190,7 @@ export async function sendDonationReceiptEmail(params: {
 
   const html = `
     <div style="font-family: Georgia, serif; max-width: 560px; margin: 0 auto; color: #1f1e1d; background: #ffffff; border: 1px solid #e5e3dc; padding: 32px 28px;">
-      <div style="font-family: sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #0d503f; margin-bottom: 8px;">
-        iBaskin Foundation · Gift Receipt
-      </div>
+      ${renderEmailHeader("iBaskin Foundation · Gift Receipt")}
       <h2 style="font-size: 24px; margin: 0 0 8px 0; font-weight: 600;">Thank you for your gift${params.donorName ? `, ${escapeHtml(params.donorName)}` : ""}.</h2>
       <p style="font-family: sans-serif; font-size: 14px; color: #666662; margin: 0 0 20px 0; line-height: 1.6;">
         Your ${giftLabel} of <strong>$${params.amountUsd.toFixed(2)} USD</strong> has been received by the iBaskin Foundation.
