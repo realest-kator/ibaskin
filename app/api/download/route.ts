@@ -81,5 +81,37 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  return NextResponse.redirect(downloadUrl);
+  const resolvedUrl = downloadUrl.startsWith("/")
+    ? `${req.nextUrl.origin}${downloadUrl}`
+    : downloadUrl;
+
+  const fileRes = await fetch(resolvedUrl, { cache: "no-store" });
+  if (!fileRes.ok || !fileRes.body) {
+    return NextResponse.json(
+      { error: "Could not retrieve download file. Please try again later." },
+      { status: 502 }
+    );
+  }
+
+  const urlPath = resolvedUrl.split("?")[0];
+  const extMatch = urlPath.match(/\.([a-zA-Z0-9]+)$/);
+  const ext = extMatch ? extMatch[1].toLowerCase() : "pdf";
+  const safeTitle = (product?.title || "iBaskin-Download")
+    .replace(/[^a-zA-Z0-9-_ ]+/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
+  const filename = `${safeTitle || "iBaskin-Download"}.${ext}`;
+
+  const contentType =
+    fileRes.headers.get("content-type") ||
+    (ext === "epub" ? "application/epub+zip" : "application/pdf");
+
+  return new NextResponse(fileRes.body, {
+    status: 200,
+    headers: {
+      "Content-Type": contentType,
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
 }

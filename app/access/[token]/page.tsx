@@ -79,21 +79,28 @@ export default async function AccessPage({
   const { data: products } = itemIds.length
     ? await supabase
         .from("ibaskin_products")
-        .select("id, heyzine_embed_url")
+        .select("id, heyzine_embed_url, download_file_url")
         .in("id", itemIds)
     : { data: [] };
 
   const productMap = new Map(
-    (products || []).map((p) => [p.id, p.heyzine_embed_url as string | null])
+    (products || []).map((p) => [
+      p.id,
+      {
+        heyzine: p.heyzine_embed_url as string | null,
+        download: p.download_file_url as string | null,
+      },
+    ])
   );
   const seedList = [...INITIAL_BOOKS, ...INITIAL_MAGAZINES];
 
   const itemsWithReader: PurchasedItemWithReader[] = items.map((item) => {
-    const dbUrl = productMap.get(item.id) || null;
-    const seedUrl = seedList.find((s) => s.id === item.id)?.heyzineEmbedUrl || null;
+    const dbProd = productMap.get(item.id);
+    const seedProd = seedList.find((s) => s.id === item.id);
     return {
       ...item,
-      heyzineEmbedUrl: dbUrl || seedUrl,
+      heyzineEmbedUrl: dbProd?.heyzine || seedProd?.heyzineEmbedUrl || null,
+      hasDownload: Boolean(dbProd?.download || seedProd?.downloadFileUrl),
     };
   });
 

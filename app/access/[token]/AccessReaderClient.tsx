@@ -10,6 +10,7 @@ export interface PurchasedItemWithReader {
   quantity: number;
   price_usd: number;
   heyzineEmbedUrl: string | null;
+  hasDownload: boolean;
 }
 
 export default function AccessReaderClient({
@@ -81,13 +82,16 @@ export default function AccessReaderClient({
                 </a>
               )}
 
-              <a
-                href={`/api/download?orderId=${orderId}&itemId=${item.id}&token=${token}`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#0d503f] text-[#0d503f] text-sm font-medium hover:bg-[#0d503f] hover:text-white transition-colors"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download PDF / eBook</span>
-              </a>
+              {item.hasDownload && (
+                <a
+                  href={`/api/download?orderId=${orderId}&itemId=${item.id}&token=${token}`}
+                  download
+                  className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#0d503f] text-[#0d503f] text-sm font-medium hover:bg-[#0d503f] hover:text-white transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Download Offline Copy</span>
+                </a>
+              )}
             </div>
 
             {isOpen && item.heyzineEmbedUrl && (
