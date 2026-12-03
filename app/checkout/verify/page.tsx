@@ -13,7 +13,7 @@ function CheckoutVerifyContent() {
   const transactionId = params.get("transaction_id");
   const flwStatus = params.get("status");
   const orderType = params.get("orderType") || "catalog";
-  const { clearCart, openCart } = useCart();
+  const { clearCart } = useCart();
 
   const [status, setStatus] = useState<"loading" | "success" | "error">(
     "loading"
@@ -154,30 +154,12 @@ function CheckoutVerifyContent() {
               </a>{" "}
               with your Flutterwave reference: <strong>{reference}</strong>
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
-              {orderType === "donation" ? (
-                <Link
-                  href="/foundation"
-                  className="inline-block px-5 py-2.5 bg-[#0d503f] hover:bg-[#0d4c3b] text-white text-sm font-medium transition-colors"
-                >
-                  Try Another Method
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={openCart}
-                  className="inline-block px-5 py-2.5 bg-[#0d503f] hover:bg-[#0d4c3b] text-white text-sm font-medium transition-colors cursor-pointer"
-                >
-                  Try Another Method
-                </button>
-              )}
-              <Link
-                href="/"
-                className="inline-block text-sm text-[#0d503f] hover:underline underline-offset-4"
-              >
-                Return Home
-              </Link>
-            </div>
+            <Link
+              href="/"
+              className="inline-block text-sm text-[#0d503f] hover:underline underline-offset-4"
+            >
+              Return Home
+            </Link>
           </>
         )}
       </div>
