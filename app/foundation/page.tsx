@@ -32,7 +32,7 @@ export default function FoundationPage() {
       >
         <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-6">
           <div className="space-y-5">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#d44c0c]">
+            <div className="text-[12px] font-semibold tracking-[0.12em] text-[#d44c0c]">
               An initiative of the iBaskin Foundation
             </div>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-snug">
