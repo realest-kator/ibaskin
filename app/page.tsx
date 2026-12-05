@@ -181,7 +181,7 @@ export default async function HomePage() {
             >
               <img
                 src="/images/ibaskin/7FROy3rYt6gVSA5c0GF3jyTK3WQed7b.png"
-                alt="The Voice — Listen"
+                alt="The Voice — Music"
                 className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
               />
               <div
@@ -200,7 +200,7 @@ export default async function HomePage() {
                 </h3>
                 <div>
                   <span className="inline-block rounded-full bg-white/15 backdrop-blur-sm border border-white/15 px-3 py-1 text-[10px] font-medium uppercase tracking-[1px] text-white">
-                    LISTEN
+                    MUSIC
                   </span>
                 </div>
               </div>
